@@ -18,7 +18,7 @@ Las estadísticas y reglas indicadas como provisionales son parámetros de prueb
 
 ## Descargar el APK
 
-Cada push a `main` y cada ejecución manual de **NÁCAR Android** compila el juego y publica el archivo `nacar-android-debug-apk` en GitHub Actions.
+Cada push a `main` y cada ejecución manual de **NÁCAR Android** compila el juego, publica el artefacto `nacar-android-debug-apk` en GitHub Actions y actualiza la [versión prototipo descargable](https://github.com/eShokTech/Nacar/releases/download/android-prototype/app-debug.apk).
 
 1. Abre la pestaña **Actions** de este repositorio.
 2. Entra a la ejecución más reciente con estado verde.
