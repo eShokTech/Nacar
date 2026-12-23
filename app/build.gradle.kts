@@ -40,7 +40,8 @@ android {
 dependencies {
     implementation(project(":engine"))
 
-    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    // Latest stable Compose BOM published in official Android documentation.
+    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
     implementation("androidx.activity:activity-compose:1.13.1")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
