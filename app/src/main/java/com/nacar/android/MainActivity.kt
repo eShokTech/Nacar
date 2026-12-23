@@ -502,6 +502,7 @@ private fun MatchScreen(
             view.players.forEach { owner ->
                 owner.objects.forEach { obj ->
                     val name = obj.card.name ?: "Objeto"
+                    val storedCard = obj.storedCard
                     Row(
                         modifier = Modifier.fillMaxWidth()
                             .background(Color(0xFF1C1426), RoundedCornerShape(12.dp))
@@ -513,9 +514,9 @@ private fun MatchScreen(
                             Text("$name · ${owner.name}", color = Gold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             Text(
                                 when {
-                                    obj.storedCard == null && obj.card.definitionId == "bolsa-dimensiones" -> "Sin carta almacenada"
-                                    obj.storedCard != null && obj.storedCard.isFaceDown -> "Carta almacenada boca abajo"
-                                    obj.storedCard != null -> "Almacenada: ${obj.storedCard.name}"
+                                    storedCard == null && obj.card.definitionId == "bolsa-dimensiones" -> "Sin carta almacenada"
+                                    storedCard != null && storedCard.isFaceDown -> "Carta almacenada boca abajo"
+                                    storedCard != null -> "Almacenada: ${storedCard.name}"
                                     obj.card.equippedToId != null -> "Equipado a una unidad"
                                     else -> "Objeto activo"
                                 },
@@ -523,7 +524,7 @@ private fun MatchScreen(
                                 fontSize = 11.sp
                             )
                         }
-                        if (obj.card.definitionId == "bolsa-dimensiones" && obj.storedCard != null) {
+                        if (obj.card.definitionId == "bolsa-dimensiones" && storedCard != null) {
                             if (owner.id == viewerId) {
                                 Button(onClick = {
                                     val ok = onAction {
