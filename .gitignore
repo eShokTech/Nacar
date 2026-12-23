@@ -1,0 +1,6 @@
+engine/.build/
+*.jar
+.gradle/
+build/
+.idea/
+.DS_Store
