@@ -35,6 +35,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -601,7 +602,8 @@ private fun MatchScreen(
                                 Text("Crear Ilusión con Sektir")
                             }
                         }
-                        val eagleReady = view.events.any { it.type == "eagle_sight_ready" && it.sourceId == selectedUnit.instanceId }
+                        val eagleState = view.events.lastOrNull { it.sourceId == selectedUnit.instanceId && it.type in setOf("eagle_sight_ready", "eagle_sight") }?.type
+                        val eagleReady = eagleState == "eagle_sight_ready"
                         if (selectedUnitDefinition.ability == AbilityId.EAGLE_FATE_SIGHT && eagleReady) {
                             OutlinedButton(
                                 onClick = {
