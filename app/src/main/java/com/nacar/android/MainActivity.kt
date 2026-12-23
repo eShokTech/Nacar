@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -111,6 +112,7 @@ private fun NacarApp() {
     var viewerId by remember { mutableStateOf("p1") }
     var view by remember { mutableStateOf<PublicGameView?>(null) }
     var globalError by remember { mutableStateOf<String?>(null) }
+    var showUpdates by remember { mutableStateOf(false) }
 
     fun refresh(forPlayer: String = viewerId) {
         val current = engine ?: return
@@ -131,8 +133,10 @@ private fun NacarApp() {
         }
     }
 
-    if (engine == null || view == null) {
-        StartScreen(catalog = catalog, onStart = { p1Name, p1Leader, p2Name, p2Leader ->
+    if (showUpdates) {
+        UpdateCenter(onBack = { showUpdates = false })
+    } else if (engine == null || view == null) {
+        StartScreen(catalog = catalog, onUpdates = { showUpdates = true }, onStart = { p1Name, p1Leader, p2Name, p2Leader ->
             val deck = listOf(
                 "caballero", "tirador", "guardian", "hondero", "acolito",
                 "lobo-salvaje", "jabali-salvaje", "aguila-real", "rakkor",
@@ -177,6 +181,7 @@ private fun NacarApp() {
             errorMessage = globalError,
             onAction = ::execute,
             onViewerChange = { refresh(it) },
+            onOpenUpdates = { showUpdates = true },
             onExit = {
                 engine = null
                 view = null
@@ -190,6 +195,7 @@ private fun NacarApp() {
 @Composable
 private fun StartScreen(
     catalog: CardCatalog,
+    onUpdates: () -> Unit,
     onStart: (String, String, String, String) -> Unit
 ) {
     var p1Name by remember { mutableStateOf("Jugador 1") }
@@ -201,6 +207,7 @@ private fun StartScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(Plum, Ink, Color(0xFF08060D))))
+            .safeDrawingPadding()
             .padding(20.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -261,6 +268,9 @@ private fun StartScreen(
                 color = Gold.copy(alpha = 0.8f),
                 fontSize = 11.sp
             )
+            OutlinedButton(onClick = onUpdates, modifier = Modifier.fillMaxWidth()) {
+                Text("CENTRO DE ACTUALIZACIONES", color = Gold, fontWeight = FontWeight.Bold)
+            }
         }
     }
 }
@@ -299,6 +309,7 @@ private fun MatchScreen(
     errorMessage: String?,
     onAction: (() -> Unit) -> Boolean,
     onViewerChange: (String) -> Unit,
+    onOpenUpdates: () -> Unit,
     onExit: () -> Unit
 ) {
     var selectedHandId by remember { mutableStateOf<String?>(null) }
@@ -424,6 +435,7 @@ private fun MatchScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(Plum, Ink, Color(0xFF08060D))))
+            .safeDrawingPadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -438,6 +450,9 @@ private fun MatchScreen(
                 Text("T C G  ·  PARTIDA LOCAL", color = SoftText, fontSize = 9.sp, letterSpacing = 2.sp)
             }
             Column(horizontalAlignment = Alignment.End) {
+                TextButton(onClick = onOpenUpdates) {
+                    Text("ACTUALIZAR", color = Gold, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                }
                 Text("TURNO ${view.turn}", color = Gold, fontWeight = FontWeight.Bold)
                 Text("Juega: ${activePlayer.name}", color = Parchment, fontSize = 12.sp)
             }
@@ -553,6 +568,7 @@ private fun MatchScreen(
                         card = card,
                         definition = card.definitionId?.let { catalog[it] },
                         selected = selectedHandId == card.instanceId,
+                        inHand = true,
                         onClick = {
                             selectedHandId = if (selectedHandId == card.instanceId) null else card.instanceId
                             selectedObjectId = null
