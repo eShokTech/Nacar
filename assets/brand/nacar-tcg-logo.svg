@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" role="img" aria-labelledby="title desc">
+<title id="title">NÁCAR TCG</title>
+<desc id="desc">Logotipo oficial de NÁCAR TCG en violeta profundo, con remates metálicos discretos y un emblema geométrico.</desc>
+<defs>
+ <linearGradient id="ink" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#35204f"/><stop offset=".48" stop-color="#170d2a"/><stop offset="1" stop-color="#4c2374"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0d6c2"/><stop offset=".45" stop-color="#9d765f"/><stop offset="1" stop-color="#ead7c8"/></linearGradient>
+ <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a64aff"/><stop offset="1" stop-color="#4d1694"/></linearGradient>
+</defs>
+<rect width="1600" height="560" fill="#fff"/>
+<g text-anchor="middle">
+ <text x="800" y="320" font-family="Georgia, 'Times New Roman', serif" font-size="265" font-weight="bold" letter-spacing="-12" fill="url(#ink)" stroke="#5b3b71" stroke-width="2">NÁCAR</text>
+ <path d="M690 90 L785 28 L755 103 Z" fill="url(#violet)" stroke="#6b35a1" stroke-width="3"/>
+ <path d="M390 365 Q800 386 1210 365" fill="none" stroke="url(#metal)" stroke-width="5"/>
+ <path d="M530 415 H690 M910 415 H1070" stroke="url(#metal)" stroke-width="4"/>
+ <text x="800" y="444" font-family="Arial, sans-serif" font-size="76" letter-spacing="35" fill="#24143b">TCG</text>
+ <path d="M800 468 L830 510 L800 552 L770 510 Z" fill="url(#violet)" stroke="url(#metal)" stroke-width="5"/>
+ <path d="M800 482 V538 M782 510 H818" stroke="#e8d6f4" stroke-width="2" opacity=".7"/>
+</g>
+</svg>
