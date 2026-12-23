@@ -1,13 +1,64 @@
 # NÁCAR TCG
 
-Identidad y desarrollo del juego de cartas coleccionables NÁCAR.
+NÁCAR es un juego de cartas coleccionables de fantasía y alteración de la realidad. Este repositorio contiene el proyecto completo: reglas, catálogo de cartas, motor de juego y cliente Android.
 
-## Identidad visual oficial
+## Estado actual
 
-El logotipo oficial se encuentra en [`assets/brand/nacar-tcg-logo.svg`](assets/brand/nacar-tcg-logo.svg).
+**Fase 1: prototipo Android local de dos jugadores.**
 
-- Paleta principal: violeta profundo, negro ciruela y acentos metálicos cálidos.
-- Estética: fantasía clásica reinterpretada con acabado contemporáneo.
-- Mantener proporciones, composición y legibilidad del logotipo en todas sus aplicaciones.
+- Aplicación Android nativa con Kotlin y Jetpack Compose.
+- Motor de reglas Kotlin puro, independiente de la interfaz.
+- Partida local para dos jugadores en un mismo dispositivo.
+- Líderes, mano, mazo, campo, objetos, combate, daño, curación y condición de victoria.
+- Efectos jugables de las cartas cuya regla ya está definida.
+- La Bolsa de Dimensiones permite guardar una carta boca abajo y recuperarla durante cualquier turno, solo por su propietario.
+- La app consulta proyecciones privadas del motor: no recibe la mano del oponente ni la identidad de una carta guardada boca abajo.
 
-Este archivo SVG es la versión vectorial de trabajo del logotipo aprobado. Los recursos de marca futuros deben derivarse de esta identidad y no sustituirla sin aprobación.
+Las estadísticas y reglas indicadas como provisionales son parámetros de prueba, no un balance final aprobado.
+
+## Descargar el APK
+
+Cada push a `main` y cada ejecución manual de **NÁCAR Android** compila el juego y publica el archivo `nacar-android-debug-apk` en GitHub Actions.
+
+1. Abre la pestaña **Actions** de este repositorio.
+2. Entra a la ejecución más reciente con estado verde.
+3. Descarga el artefacto **nacar-android-debug-apk**.
+4. Extrae el ZIP e instala `app-debug.apk` en un dispositivo Android.
+
+## Estructura
+
+- `app/`: cliente Android y pantallas Compose.
+- `engine/`: reglas, estado de partida, cartas, comandos y pruebas.
+- `cartas/`: documentación individual de personajes.
+- `docs/`: decisiones de reglas y alcance de la fase.
+- `assets/brand/`: identidad visual oficial de NÁCAR.
+
+## Tecnología
+
+- Kotlin 2.5.0
+- Android Gradle Plugin 9.6.0
+- Gradle 9.9.4
+- Jetpack Compose con BOM estable 2026.09.00
+- Android SDK 36, mínimo Android 8.0 (API 26)
+- Java 17 bytecode; CI con JDK 21
+
+## Validación local
+
+Con un Gradle compatible y Android SDK instalado:
+
+```bash
+gradle :engine:engineSpec
+gradle :app:assembleDebug
+```
+
+El APK se genera en:
+
+```
+app/build/outputs/apk/debug/app-debug.apk
+```
+
+## Alcance no incluido todavía
+
+La primera versión no incorpora multijugador por internet, matchmaking, cuentas, editor de mazos, sincronización en nube, sistema general de energía ni tablero de zonas. Las habilidades que dependen de reglas aún no definidas se identifican como pendientes en la documentación del motor y no se ejecutan de forma inventada.
+
+El siguiente ciclo se enfocará en probar partidas reales, balancear los números y seguir incorporando las cartas aprobadas.
