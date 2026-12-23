@@ -1,6 +1,8 @@
-engine/.build/
-*.jar
 .gradle/
-build/
+**/build/
+local.properties
 .idea/
+*.iml
 .DS_Store
+*.apk
+*.aab
