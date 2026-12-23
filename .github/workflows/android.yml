@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: nacar-android-${{ github.ref }}
@@ -66,3 +66,25 @@ jobs:
           path: app/build/reports/lint-results-debug.html
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: Publish Android prototype release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-prototype
+          name: NÁCAR Android · Prototipo
+          target_commitish: main
+          prerelease: true
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: app/build/outputs/apk/debug/app-debug.apk
+          body: |
+            APK instalable del prototipo Android de NÁCAR TCG.
+
+            - Compilación: GitHub Actions
+            - Pruebas del motor: 22/22
+            - Android Lint: aprobado
+            - Min Android: API 26
+            - Paquete: com.nacar.android
+
+            Es una compilación debug para pruebas. Las reglas y estadísticas siguen en balance de prototipo.
