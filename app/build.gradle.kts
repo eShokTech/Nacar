@@ -11,8 +11,8 @@ android {
         applicationId = "com.nacar.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = providers.gradleProperty("nacarVersionCode").orElse("29").get().toInt()
-        versionName = providers.gradleProperty("nacarVersionName").orElse("0.1.29").get()
+        versionCode = providers.gradleProperty("nacarVersionCode").orElse("30").get().toInt()
+        versionName = providers.gradleProperty("nacarVersionName").orElse("0.1.30").get()
     }
 
     signingConfigs {
