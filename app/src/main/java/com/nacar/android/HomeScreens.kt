@@ -80,7 +80,7 @@ internal fun NacarHomeScreen(
     val counts = deckCardIds.groupingBy { it }.eachCount()
 
     Box(
-        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF454B4F), HomeInk, Color(0xFF15181A))))
+        Modifier.fillMaxSize().safeDrawingPadding().background(Brush.verticalGradient(listOf(Color(0xFF454B4F), HomeInk, Color(0xFF15181A))))
     ) {
         Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -88,7 +88,7 @@ internal fun NacarHomeScreen(
                     Text("NÁCAR", color = HomeGold, fontSize = 31.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
                     Text("EL MUNDO NO ESTÁ ESCRITO", color = HomeMuted, fontSize = 9.sp, letterSpacing = 2.sp)
                 }
-                Text("0.1.32", color = HomeGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("0.1.33", color = HomeGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(14.dp))
             Surface(
@@ -210,7 +210,7 @@ internal fun NacarHomeScreen(
                                 ) {
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Text("CENTRO DE ACTUALIZACIONES", color = Color(0xFF34393D), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
-                                        Text("NÁCAR · Versión 0.1.32", color = HomeInk, fontSize = 15.sp, fontWeight = FontWeight.Black)
+                                        Text("NÁCAR · Versión 0.1.33", color = HomeInk, fontSize = 15.sp, fontWeight = FontWeight.Black)
                                         Text("Consulta las novedades del juego.", color = Color(0xFF596166), fontSize = 10.sp)
                                     }
                                     Text("↗", color = Color(0xFF596166), fontSize = 26.sp)
