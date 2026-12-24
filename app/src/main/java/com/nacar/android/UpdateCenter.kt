@@ -239,9 +239,9 @@ private suspend fun fetchNacarRelease(): NacarRelease = withContext(Dispatchers.
         if (status !in 200..299) throw IllegalStateException("GitHub respondió HTTP $status.")
         val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
         val body = json.optString("body", "")
-        val versionCode = Regex("(?im)^VersionCode:\\s*(\\d+)").find(body)
+        val versionCode = Regex("(?im)^\\s*-?\\s*VersionCode:\\s*(\\d+)").find(body)
             ?.groupValues?.get(1)?.toLongOrNull() ?: 0L
-        val versionName = Regex("(?im)^Version:\\s*([^\\r\\n]+)").find(body)
+        val versionName = Regex("(?im)^\\s*-?\\s*Version:\\s*([^\\r\\n]+)").find(body)
             ?.groupValues?.get(1)?.trim() ?: json.optString("tag_name", "Versión desconocida")
         val assets = json.getJSONArray("assets")
         var apkUrl: String? = null
@@ -256,7 +256,7 @@ private suspend fun fetchNacarRelease(): NacarRelease = withContext(Dispatchers.
             versionCode = versionCode,
             versionName = versionName,
             downloadUrl = apkUrl ?: throw IllegalStateException("La Release no contiene el APK."),
-            notes = body.lineSequence().filterNot { it.startsWith("Version:", true) || it.startsWith("VersionCode:", true) }.joinToString("\n").trim(),
+            notes = body.lineSequence().filterNot { it.trimStart().removePrefix("- ").startsWith("Version:", true) || it.trimStart().removePrefix("- ").startsWith("VersionCode:", true) }.joinToString("\n").trim(),
             publishedAt = json.optString("published_at", "")
         )
     } finally {
