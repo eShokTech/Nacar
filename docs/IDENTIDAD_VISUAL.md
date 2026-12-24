@@ -46,3 +46,9 @@ Se establece la paleta neutral en los temas y pantallas actuales como primera mi
 - La interacción se divide en corte del sello, apertura del envoltorio y revelación individual de las seis cartas.
 - La carta de mayor rareza incluida en el sobre ocupa siempre la sexta posición.
 - La identidad del sobre permanece neutral respecto a los colores de los sets.
+
+
+## Versionado de distribución
+- Cada APK publicada incrementa versionCode y versionName.
+- El manifiesto de la GitHub Release debe coincidir exactamente con la versión compilada en el APK.
+- No considerar una publicación completa si el APK y los metadatos de la Release no coinciden.
