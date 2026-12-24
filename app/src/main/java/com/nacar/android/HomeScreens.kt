@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.sp
 import com.nacar.engine.CardCatalog
 import com.nacar.engine.CardDefinition
 import com.nacar.engine.CardKind
+import com.nacar.engine.CardPrinting
+import com.nacar.engine.CollectionState
 
 private val HomeInk = Color(0xFF100A19)
 private val HomePanel = Color(0xFF21132F)
@@ -47,6 +49,8 @@ private val starterDeck = listOf(
 internal fun NacarHomeScreen(
     catalog: CardCatalog,
     deckCardIds: List<String>,
+    collectionState: CollectionState,
+    onOpenPack: () -> List<CardPrinting>,
     onDeckChange: (List<String>) -> Unit,
     onStart: (String, String, String, String, List<String>) -> Unit,
     onUpdates: () -> Unit
@@ -59,6 +63,7 @@ internal fun NacarHomeScreen(
     var selectedCard by remember { mutableStateOf<CardDefinition?>(null) }
     var search by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf("TODAS") }
+    var openedPack by remember { mutableStateOf<List<CardPrinting>>(emptyList()) }
 
     val allCards = remember(catalog) { catalog.all().sortedWith(compareBy<CardDefinition> { it.kind.ordinal }.thenBy { it.name }) }
     val filteredCards = allCards.filter { card ->
@@ -80,7 +85,7 @@ internal fun NacarHomeScreen(
             }
             Spacer(Modifier.height(18.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
-                listOf("inicio" to "INICIO", "coleccion" to "COLECCIÓN", "mazo" to "MI MAZO").forEach { (id, label) ->
+                listOf("inicio" to "INICIO", "coleccion" to "COLECCIÓN", "sobres" to "SOBRES", "mazo" to "MI MAZO").forEach { (id, label) ->
                     val active = section == id
                     Surface(
                         modifier = Modifier.weight(1f).clickable { section = id },
@@ -119,12 +124,13 @@ internal fun NacarHomeScreen(
                         item {
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 HomeStat("CARTAS", allCards.size.toString(), Modifier.weight(1f))
-                                HomeStat("EN TU MAZO", deckCardIds.size.toString(), Modifier.weight(1f))
-                                HomeStat("PORTADORES", homeLeaders.size.toString(), Modifier.weight(1f))
+                                HomeStat("EN TU COLECCIÓN", collectionState.ownedPrintings.values.sum().toString(), Modifier.weight(1f))
+                                HomeStat("FRAGMENTOS", collectionState.fragments.toString(), Modifier.weight(1f))
                             }
                         }
                         item {
-                            HomeAction("COLECCIÓN", "Explora cartas, habilidades, dominios y estadísticas.", "Ver colección") { section = "coleccion" }
+                            HomeAction("COLECCIÓN", "Explora tus cartas, rarezas y versiones obtenidas.", "Ver colección") { section = "coleccion" }
+                            HomeAction("SOBRES", "Abre sobres de seis cartas y descubre nuevas impresiones.", "Abrir sobres") { section = "sobres" }
                         }
                         item {
                             HomeAction("CONSTRUCTOR DE MAZOS", "Prepara la lista que llevarás a tu siguiente partida.", "Editar mazo") { section = "mazo" }
@@ -154,7 +160,36 @@ internal fun NacarHomeScreen(
                         Spacer(Modifier.height(8.dp))
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             items(filteredCards, key = { it.id }) { card ->
-                                CardRow(card, counts[card.id] ?: 0) { selectedCard = card }
+                                val owned = collectionState.ownedPrintings.filterKeys { it.startsWith("${card.id}:") }.values.sum()
+                                CardRow(card, owned) { selectedCard = card }
+                            }
+                        }
+                    }
+                }
+                "sobres" -> {
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("SOBRES DE NÁCAR", color = HomeGold, fontWeight = FontWeight.Black, fontSize = 21.sp, letterSpacing = 1.sp)
+                        Text("Cada sobre contiene seis impresiones coleccionables. La rareza visual no modifica las estadísticas de combate.", color = HomeMuted, fontSize = 12.sp, lineHeight = 17.sp)
+                        Surface(color = Color(0xFF2B1B3B), shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, HomeGold.copy(alpha = .7f))) {
+                            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                                Box(Modifier.fillMaxWidth().height(145.dp).background(Brush.linearGradient(listOf(HomeViolet, HomeInk, Color(0xFF9A6C39))), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text("NÁCAR", color = HomeGold, fontWeight = FontWeight.Black, fontSize = 30.sp, letterSpacing = 5.sp)
+                                        Text("SEIS DESTINOS · UNA REALIDAD", color = HomeText, fontSize = 8.sp, letterSpacing = 1.5.sp)
+                                    }
+                                }
+                                Text("SOBRE DE PRUEBA", color = HomeGold, fontWeight = FontWeight.Black, fontSize = 14.sp)
+                                Text("Distribución configurada con las probabilidades aprobadas. Esta apertura de prototipo no descuenta Fragmentos.", color = HomeMuted, fontSize = 11.sp)
+                                Button(onClick = { openedPack = onOpenPack() }, modifier = Modifier.fillMaxWidth().height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = HomeGold, contentColor = HomeInk)) {
+                                    Text("ABRIR SOBRE", fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                                }
+                            }
+                        }
+                        Surface(color = HomePanel, shape = RoundedCornerShape(14.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("PROBABILIDADES POR CARTA", color = HomeGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                Text("Vestigio 75.00% · Manifestación 19.00% · Ascendencia 5.50%", color = HomeText, fontSize = 10.sp)
+                                Text("Trascendencia 0.45% · Singularidad 0.05%", color = HomeText, fontSize = 10.sp)
                             }
                         }
                     }
@@ -201,6 +236,38 @@ internal fun NacarHomeScreen(
                 }
             }
         }
+    }
+
+    if (openedPack.isNotEmpty()) {
+        AlertDialog(
+            onDismissRequest = { openedPack = emptyList() },
+            containerColor = HomePanel,
+            title = { Text("SOBRE REVELADO", color = HomeGold, fontWeight = FontWeight.Black) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    openedPack.forEachIndexed { index, printing ->
+                        val card = catalog[printing.baseCardId]
+                        Surface(color = Color(0xFF30203F), shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, when (printing.rarity.name) {
+                            "SINGULARIDAD" -> Color(0xFFFFD76A)
+                            "TRASCENDENCIA" -> Color(0xFFB88AFF)
+                            "ASCENDENCIA" -> Color(0xFF7AD9E8)
+                            else -> HomeGold.copy(alpha = .35f)
+                        })) {
+                            Row(Modifier.fillMaxWidth().padding(9.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text("${index + 1}", color = HomeMuted, fontSize = 10.sp)
+                                Spacer(Modifier.width(9.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(card.name, color = HomeText, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text(printing.rarity.name.replace("_", " "), color = HomeGold, fontSize = 9.sp)
+                                    Text(printing.finish.name.replace("_", " "), color = HomeMuted, fontSize = 8.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { openedPack = emptyList() }) { Text("A MI COLECCIÓN", color = HomeGold) } }
+        )
     }
 
     if (selectedCard != null) {
