@@ -10,6 +10,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -98,7 +100,7 @@ internal fun NacarHomeScreen(
                     }
                     Text("T C G   ·   EL MUNDO NO ESTÁ ESCRITO", color = HomeMuted, fontSize = 8.sp, letterSpacing = 1.35.sp)
                 }
-                Text("0.1.34", color = HomeGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("0.1.35", color = HomeGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(14.dp))
             Surface(
@@ -430,7 +432,17 @@ internal fun NacarHomeScreen(
                     }
                     Text(if (!revealed) "EL SOBRE ESTÁ SELLADO" else "CARTA ${revealIndex + 1} DE ${openedPack.size}", color = HomeText, fontSize = 19.sp, fontWeight = FontWeight.Black)
                     Box(
-                        Modifier.fillMaxWidth().height(390.dp).graphicsLayer {
+                        Modifier.fillMaxWidth().height(390.dp)
+                            .pointerInput(packStage, revealed) {
+                                if (!revealed && packStage == "SEALED") {
+                                    var travel = 0f
+                                    detectDragGestures(
+                                        onDragStart = { travel = 0f },
+                                        onDrag = { change, amount -> change.consume(); travel += amount.x },
+                                        onDragEnd = { if (kotlin.math.abs(travel) > 90f) packStage = "CUTTING" }
+                                    )
+                                }
+                            }.graphicsLayer {
                             rotationY = flip
                             rotationZ = if (!revealed) -2f + tearMotion * 5f else 0f
                             translationY = if (!revealed) tearMotion * 26f else 0f
@@ -491,7 +503,7 @@ internal fun NacarHomeScreen(
                     ) {
                         Text(
                             when {
-                                packStage == "SEALED" -> "CORTAR SELLO"
+                                packStage == "SEALED" -> "DESLIZA SOBRE EL SELLO"
                                 packStage == "CUTTING" -> "CORTANDO..."
                                 packStage == "OPENING" -> "ABRIENDO..."
                                 packStage == "READY" && !revealed -> "REVELAR PRIMERA CARTA"
