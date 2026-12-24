@@ -3,6 +3,8 @@ package com.nacar.android
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -71,6 +73,11 @@ internal fun NacarHomeScreen(
     var filter by remember { mutableStateOf("TODAS") }
     var openedPack by remember { mutableStateOf<List<CardPrinting>>(emptyList()) }
     var revealIndex by remember { mutableIntStateOf(-1) }
+    var packStage by remember { mutableStateOf("SEALED") }
+    LaunchedEffect(packStage) {
+        if (packStage == "CUTTING") { delay(850); packStage = "OPENING" }
+        else if (packStage == "OPENING") { delay(1050); packStage = "READY" }
+    }
 
     val allCards = remember(catalog) { catalog.all().sortedWith(compareBy<CardDefinition> { it.kind.ordinal }.thenBy { it.name }) }
     val filteredCards = allCards.filter { card ->
@@ -328,7 +335,7 @@ internal fun NacarHomeScreen(
                                 }
                                 Text("EL PRÓXIMO DESCUBRIMIENTO PUEDE SER TUYO", color = HomeGold, fontWeight = FontWeight.Black, fontSize = 12.sp)
                                 Text("Seis cartas por sobre. Revela cada una y descubre su rareza y acabado. Apertura de prueba, sin costo de Fragmentos.", color = HomeMuted, fontSize = 11.sp, lineHeight = 16.sp)
-                                Button(onClick = { openedPack = onOpenPack(); revealIndex = -1 }, modifier = Modifier.fillMaxWidth().height(54.dp), colors = ButtonDefaults.buttonColors(containerColor = HomeGold, contentColor = HomeInk), shape = RoundedCornerShape(14.dp)) {
+                                Button(onClick = { openedPack = onOpenPack(); revealIndex = -1; packStage = "SEALED" }, modifier = Modifier.fillMaxWidth().height(54.dp), colors = ButtonDefaults.buttonColors(containerColor = HomeGold, contentColor = HomeInk), shape = RoundedCornerShape(14.dp)) {
                                     Text("✦  ABRIR SOBRE  ✦", fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
                                 }
                             }
@@ -388,7 +395,7 @@ internal fun NacarHomeScreen(
 
     if (openedPack.isNotEmpty()) {
         Dialog(
-            onDismissRequest = { openedPack = emptyList(); revealIndex = -1 },
+            onDismissRequest = { openedPack = emptyList(); revealIndex = -1; packStage = "SEALED" },
             properties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
             val revealed = revealIndex >= 0
@@ -459,9 +466,12 @@ internal fun NacarHomeScreen(
                     Text(if (!revealed) "Tu sobre contiene seis impresiones." else "Una nueva impresión se ha añadido a tu colección.", color = HomeMuted, fontSize = 11.sp)
                     Button(
                         onClick = {
-                            if (!revealed) revealIndex = 0
-                            else if (revealIndex < openedPack.lastIndex) revealIndex += 1
-                            else { openedPack = emptyList(); revealIndex = -1; section = "coleccion" }
+                            when {
+                                packStage == "SEALED" -> packStage = "CUTTING"
+                                packStage == "READY" && !revealed -> revealIndex = 0
+                                revealed && revealIndex < openedPack.lastIndex -> revealIndex += 1
+                                revealed -> { openedPack = emptyList(); revealIndex = -1; packStage = "SEALED"; section = "coleccion" }
+                            }
                         },
                         modifier = Modifier.fillMaxWidth().height(54.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = HomeGold, contentColor = HomeInk),
@@ -469,7 +479,10 @@ internal fun NacarHomeScreen(
                     ) {
                         Text(
                             when {
-                                !revealed -> "ROMPER EL SELLO"
+                                packStage == "SEALED" -> "CORTAR SELLO"
+                                packStage == "CUTTING" -> "CORTANDO..."
+                                packStage == "OPENING" -> "ABRIENDO..."
+                                packStage == "READY" && !revealed -> "REVELAR PRIMERA CARTA"
                                 revealIndex < openedPack.lastIndex -> "REVELAR SIGUIENTE  ·  ${openedPack.size - revealIndex - 1} RESTANTES"
                                 else -> "VER MI COLECCIÓN"
                             },
