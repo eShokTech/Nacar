@@ -113,6 +113,13 @@ private fun NacarApp() {
     var view by remember { mutableStateOf<PublicGameView?>(null) }
     var globalError by remember { mutableStateOf<String?>(null) }
     var showUpdates by remember { mutableStateOf(false) }
+    var deckCardIds by remember { mutableStateOf(listOf(
+        "caballero", "tirador", "guardian", "hondero", "acolito",
+        "lobo-salvaje", "jabali-salvaje", "aguila-real", "rakkor",
+        "atrapasuenos", "bolsa-dimensiones", "caballero", "tirador",
+        "guardian", "lobo-salvaje", "jabali-salvaje", "aguila-real",
+        "acolito", "bolsa-dimensiones", "hondero"
+    )) }
 
     fun refresh(forPlayer: String = viewerId) {
         val current = engine ?: return
@@ -136,42 +143,41 @@ private fun NacarApp() {
     if (showUpdates) {
         UpdateCenter(onBack = { showUpdates = false })
     } else if (engine == null || view == null) {
-        StartScreen(catalog = catalog, onUpdates = { showUpdates = true }, onStart = { p1Name, p1Leader, p2Name, p2Leader ->
-            val deck = listOf(
-                "caballero", "tirador", "guardian", "hondero", "acolito",
-                "lobo-salvaje", "jabali-salvaje", "aguila-real", "rakkor",
-                "atrapasuenos", "bolsa-dimensiones", "caballero", "tirador",
-                "guardian", "lobo-salvaje", "jabali-salvaje", "aguila-real",
-                "acolito", "bolsa-dimensiones", "hondero"
-            )
-            val match = GameEngine.start(
-                setup = MatchSetup(
-                    players = listOf(
-                        PlayerSetup(
-                            id = "p1",
-                            name = p1Name.ifBlank { "Jugador 1" },
-                            leaderCardId = p1Leader,
-                            deckCardIds = deck,
-                            leaderEntryChoice = if (p1Leader == "glar-iv") EntryChoice.DRAW_TWO else null
+        NacarHomeScreen(
+            catalog = catalog,
+            deckCardIds = deckCardIds,
+            onDeckChange = { deckCardIds = it },
+            onUpdates = { showUpdates = true },
+            onStart = { p1Name, p1Leader, p2Name, p2Leader, deck ->
+                val match = GameEngine.start(
+                    setup = MatchSetup(
+                        players = listOf(
+                            PlayerSetup(
+                                id = "p1",
+                                name = p1Name.ifBlank { "Jugador 1" },
+                                leaderCardId = p1Leader,
+                                deckCardIds = deck,
+                                leaderEntryChoice = if (p1Leader == "glar-iv") EntryChoice.DRAW_TWO else null
+                            ),
+                            PlayerSetup(
+                                id = "p2",
+                                name = p2Name.ifBlank { "Jugador 2" },
+                                leaderCardId = p2Leader,
+                                deckCardIds = deck,
+                                leaderEntryChoice = if (p2Leader == "glar-iv") EntryChoice.DRAW_TWO else null
+                            )
                         ),
-                        PlayerSetup(
-                            id = "p2",
-                            name = p2Name.ifBlank { "Jugador 2" },
-                            leaderCardId = p2Leader,
-                            deckCardIds = deck,
-                            leaderEntryChoice = if (p2Leader == "glar-iv") EntryChoice.DRAW_TWO else null
-                        )
+                        firstPlayerId = "p1"
                     ),
-                    firstPlayerId = "p1"
-                ),
-                catalog = catalog,
-                rules = GameRules(),
-            )
-            engine = match
-            viewerId = match.activePlayerId
-            view = match.viewFor(viewerId)
-            globalError = null
-        })
+                    catalog = catalog,
+                    rules = GameRules()
+                )
+                engine = match
+                viewerId = match.activePlayerId
+                view = match.viewFor(viewerId)
+                globalError = null
+            }
+        )
     } else {
         MatchScreen(
             engine = engine!!,
@@ -189,114 +195,6 @@ private fun NacarApp() {
                 globalError = null
             }
         )
-    }
-}
-
-@Composable
-private fun StartScreen(
-    catalog: CardCatalog,
-    onUpdates: () -> Unit,
-    onStart: (String, String, String, String) -> Unit
-) {
-    var p1Name by remember { mutableStateOf("Jugador 1") }
-    var p2Name by remember { mutableStateOf("Jugador 2") }
-    var p1Leader by remember { mutableStateOf("luk") }
-    var p2Leader by remember { mutableStateOf("bord") }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Plum, Ink, Color(0xFF08060D))))
-            .safeDrawingPadding()
-            .padding(20.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text("NÁCAR", color = Gold, fontSize = 44.sp, fontWeight = FontWeight.Black, letterSpacing = 7.sp)
-            Text("T C G", color = SoftText, fontSize = 13.sp, letterSpacing = 8.sp)
-            Spacer(Modifier.height(12.dp))
-            Text("El mundo no está escrito.", color = Parchment, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(22.dp))
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF2B1B3C)),
-                border = BorderStroke(1.dp, Gold.copy(alpha = 0.75f))
-            ) {
-                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
-                    Text("PARTIDA LOCAL", color = Gold, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                    Text("Dos jugadores · un mismo dispositivo", color = SoftText, fontSize = 13.sp)
-                    OutlinedTextField(
-                        value = p1Name,
-                        onValueChange = { p1Name = it },
-                        label = { Text("Jugador 1") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    LeaderPicker("Portador inicial", p1Leader) { p1Leader = it }
-                    Divider(color = Gold.copy(alpha = 0.3f))
-                    OutlinedTextField(
-                        value = p2Name,
-                        onValueChange = { p2Name = it },
-                        label = { Text("Jugador 2") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    LeaderPicker("Portador inicial", p2Leader) { p2Leader = it }
-                    Button(
-                        onClick = { onStart(p1Name, p1Leader, p2Name, p2Leader) },
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink)
-                    ) {
-                        Text("COMENZAR PARTIDA", fontWeight = FontWeight.Black, letterSpacing = 1.sp)
-                    }
-                }
-            }
-            Spacer(Modifier.height(16.dp))
-            Text(
-                "Mazos de prueba · 20 cartas por jugador\nReglas y estadísticas en balance provisional.",
-                color = SoftText.copy(alpha = 0.68f),
-                fontSize = 12.sp,
-                textAlign = TextAlign.Center,
-                lineHeight = 18.sp
-            )
-            Text(
-                "Cartas disponibles: ${catalog.all().size}",
-                color = Gold.copy(alpha = 0.8f),
-                fontSize = 11.sp
-            )
-            OutlinedButton(onClick = onUpdates, modifier = Modifier.fillMaxWidth()) {
-                Text("CENTRO DE ACTUALIZACIONES", color = Gold, fontWeight = FontWeight.Bold)
-            }
-        }
-    }
-}
-
-@Composable
-private fun LeaderPicker(label: String, selected: String, onSelect: (String) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    val selectedName = leaders.firstOrNull { it.first == selected }?.second ?: selected
-    Column {
-        Text(label, color = SoftText, fontSize = 12.sp)
-        Box {
-            OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
-                Text(selectedName, color = Parchment)
-            }
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                leaders.forEach { (id, name) ->
-                    DropdownMenuItem(
-                        text = { Text(name) },
-                        onClick = {
-                            onSelect(id)
-                            expanded = false
-                        }
-                    )
-                }
-            }
-        }
     }
 }
 
