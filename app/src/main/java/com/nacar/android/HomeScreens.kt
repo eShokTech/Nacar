@@ -113,51 +113,64 @@ internal fun NacarHomeScreen(
 
             when (section) {
                 "inicio" -> {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.weight(1f)) {
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(bottom = 18.dp)
+                    ) {
                         item {
                             Surface(
-                                color = Color(0xFF454B4F), shape = RoundedCornerShape(22.dp),
-                                border = BorderStroke(1.dp, HomeGold.copy(alpha = .7f))
+                                color = Color(0xFF30363A),
+                                shape = RoundedCornerShape(26.dp),
+                                border = BorderStroke(1.dp, Color(0xFFB49A72).copy(alpha = .55f))
                             ) {
-                                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                                    Text("NÁCAR · JUEGO DE CARTAS COLECCIONABLES", color = HomeGold, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.6.sp)
-                                    Text("La realidad\nse juega aquí.", color = HomeText, fontSize = 30.sp, fontWeight = FontWeight.Black, lineHeight = 34.sp)
-                                    Text("Reúne Portadores. Descubre criaturas. Cambia el destino del campo.", color = HomeMuted, fontSize = 13.sp, lineHeight = 19.sp)
-                                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        listOf("COLECCIONA", "CONSTRUYE", "COMBATE").forEach { tag ->
-                                            Surface(color = HomeInk.copy(alpha = .7f), shape = RoundedCornerShape(50), border = BorderStroke(1.dp, HomeGold.copy(alpha = .25f))) {
-                                                Text(tag, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp), color = HomeGold, fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                                            }
-                                        }
+                                Box(Modifier.fillMaxWidth()) {
+                                    Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 4.dp)) {
+                                        HomeRealityMark(Modifier.size(188.dp), muted = true)
                                     }
-                                    Spacer(Modifier.height(4.dp))
-                                    Button(onClick = { section = "jugar" }, modifier = Modifier.fillMaxWidth().height(52.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = HomeGold, contentColor = HomeInk),
-                                        shape = RoundedCornerShape(14.dp)) {
-                                        Text("JUGAR PARTIDA", fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                                    Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                                        Text("UN JUEGO SOBRE LA REALIDAD", color = HomeMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                        Text("Todo puede\nser distinto.", color = HomeText, fontSize = 34.sp, fontWeight = FontWeight.Black, lineHeight = 37.sp)
+                                        Text("Explora sus fragmentos. Reúne Portadores. Decide qué permanece y qué cambia.",
+                                            color = HomeMuted, fontSize = 13.sp, lineHeight = 19.sp, modifier = Modifier.fillMaxWidth(.82f))
+                                        Spacer(Modifier.height(6.dp))
+                                        Button(onClick = { section = "jugar" }, modifier = Modifier.fillMaxWidth().height(54.dp),
+                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD8D5CC), contentColor = HomeInk),
+                                            shape = RoundedCornerShape(13.dp)) {
+                                            Text("PREPARAR PARTIDA", fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                                        }
+                                        Text("PARTIDA LOCAL · 2 JUGADORES · 1 DISPOSITIVO", color = HomeMuted, fontSize = 8.sp, letterSpacing = 1.sp)
                                     }
                                 }
                             }
                         }
                         item {
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                HomeStat("CARTAS", allCards.size.toString(), Modifier.weight(1f))
-                                HomeStat("EN TU COLECCIÓN", collectionState.ownedPrintings.values.sum().toString(), Modifier.weight(1f))
-                                HomeStat("FRAGMENTOS", collectionState.fragments.toString(), Modifier.weight(1f))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                HomeStat("CARTAS EN CATÁLOGO", allCards.size.toString(), Modifier.weight(1f))
+                                HomeStat("IMPRESIONES OBTENIDAS", collectionState.ownedPrintings.values.sum().toString(), Modifier.weight(1f))
                             }
                         }
                         item {
-                            HomeAction("COLECCIÓN", "Explora tus cartas, rarezas y versiones obtenidas.", "Ver colección") { section = "coleccion" }
-                            HomeAction("SOBRES", "Abre sobres de seis cartas y descubre nuevas impresiones.", "Abrir sobres") { section = "sobres" }
+                            Text("TU ESPACIO", color = HomeMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                            Spacer(Modifier.height(8.dp))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                HomeFeatureTile("COLECCIÓN", "Explora tus cartas", "01", Modifier.weight(1f)) { section = "coleccion" }
+                                HomeFeatureTile("SOBRES", "Descubre impresiones", "02", Modifier.weight(1f)) { section = "sobres" }
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            HomeFeatureTile("CONSTRUCTOR DE MAZOS", "Prepara tus cartas para el campo", "03", Modifier.fillMaxWidth()) { section = "mazo" }
                         }
                         item {
-                            HomeAction("CONSTRUCTOR DE MAZOS", "Prepara la lista que llevarás a tu siguiente partida.", "Editar mazo") { section = "mazo" }
-                        }
-                        item {
-                            HomeAction("CENTRO DE ACTUALIZACIONES", "Consulta e instala nuevas versiones de NÁCAR.", "Buscar actualizaciones", onUpdates)
-                        }
-                        item {
-                            Text("PARTIDA LOCAL · DOS JUGADORES · UN DISPOSITIVO", color = HomeMuted, fontSize = 9.sp, letterSpacing = 1.sp)
+                            Surface(color = Color(0xFFE2DFD7), contentColor = Color(0xFF202326),
+                                shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, Color(0xFFB49A72).copy(alpha = .55f))) {
+                                Row(Modifier.fillMaxWidth().clickable(onClick = onUpdates).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text("CENTRO DE ACTUALIZACIONES", color = Color(0xFF34393D), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                                        Text("Mantén NÁCAR al día.", color = Color(0xFF202326), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                    Text("↗", color = Color(0xFF77838A), fontSize = 25.sp)
+                                }
+                            }
                         }
                     }
                 }
@@ -390,6 +403,36 @@ internal fun NacarHomeScreen(
 }
 
 @Composable
+@Composable
+private fun HomeRealityMark(modifier: Modifier = Modifier, muted: Boolean = false) {
+    val line = if (muted) Color(0xFFB49A72).copy(alpha = .55f) else Color(0xFF77838A)
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize(.78f).graphicsLayer { rotationZ = 45f }) {
+            Surface(Modifier.fillMaxSize(), color = Color.Transparent, shape = RoundedCornerShape(28.dp), border = BorderStroke(1.dp, line)) {}
+        }
+        Box(Modifier.fillMaxSize(.62f).graphicsLayer { rotationZ = 45f }) {
+            Surface(Modifier.fillMaxSize(), color = Color.Transparent, shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, line.copy(alpha = .75f))) {}
+        }
+        Box(Modifier.fillMaxSize(.38f).background(line.copy(alpha = .10f), RoundedCornerShape(50)))
+        Box(Modifier.fillMaxSize(.18f).background(line.copy(alpha = .35f), RoundedCornerShape(50)))
+    }
+}
+
+@Composable
+private fun HomeFeatureTile(title: String, subtitle: String, mark: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(modifier = modifier, color = Color(0xFF34393D), shape = RoundedCornerShape(18.dp),
+        border = BorderStroke(1.dp, Color(0xFF77838A).copy(alpha = .55f))) {
+        Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(mark, color = Color(0xFFB49A72), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                Text(title, color = Color(0xFFE5E2DA), fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = .5.sp)
+                Text(subtitle, color = Color(0xFFB4B8B8), fontSize = 10.sp)
+            }
+            Text("↗", color = Color(0xFFD8D5CC), fontSize = 20.sp)
+        }
+    }
+}
+
 private fun HomeStat(label: String, value: String, modifier: Modifier = Modifier) {
     Surface(modifier, color = HomePanel, shape = RoundedCornerShape(13.dp), border = BorderStroke(1.dp, HomeGold.copy(alpha = .2f))) {
         Column(Modifier.padding(12.dp)) {
