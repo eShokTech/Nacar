@@ -1,0 +1,174 @@
+NÁCAR
+DOCUMENTO DE DISEÑO: SOBRES, COLECCIÓN, RAREZAS Y ECONOMÍA
+Estado: acuerdos de diseño aprobados para orientar la implementación.
+Repositorio: eShokTech/Nacar
+Rama: main
+
+============================================================
+1. OBJETIVO DEL SISTEMA
+============================================================
+
+NÁCAR tendrá un sistema de colección basado en sobres de seis cartas. La progresión debe premiar jugar, explorar cartas y construir mazos. Las cartas de mayor rareza de colección deben ser hallazgos extraordinarios, especialmente las versiones con arte alternativo, Full Art y acabados especiales.
+
+La rareza de colección no debe convertirse automáticamente en poder jugable. Una versión visualmente más exclusiva de una carta debe conservar la identidad y el equilibrio de juego de esa carta, salvo que se diseñen explícitamente variantes funcionales en el futuro.
+
+============================================================
+2. TAMAÑO DEL MAZO Y SOBRES
+============================================================
+
+- Tamaño objetivo del mazo: 30 cartas.
+- Tamaño de cada sobre: 6 cartas.
+- El cambio a 30 cartas busca partidas con más desarrollo, pero sin alargarlas excesivamente.
+- El motor de partida y sus demás reglas deberán probarse antes de asumir que el cambio de tamaño no requiere ajustes adicionales.
+
+Estructura conceptual del sobre:
+- Seis espacios de obtención aleatoria.
+- La distribución debe permitir obtener cartas de distintas categorías del catálogo.
+- Se contempla que algunos espacios tengan probabilidades mejoradas para rarezas superiores.
+- La composición exacta de los seis espacios y los sobres temáticos queda sujeta al diseño detallado de la economía y del catálogo.
+
+============================================================
+3. GRADOS DE EXISTENCIA Y RAREZA DE COLECCIÓN
+============================================================
+
+Es importante mantener separados estos conceptos:
+
+A) Grado de Existencia:
+Describe qué representa una carta dentro del universo y su clasificación narrativa.
+
+B) Rareza de colección:
+Describe la dificultad de obtener una presentación concreta de una carta.
+
+C) Acabado o presentación artística:
+Describe cómo se presenta visualmente esa versión: normal, Full Art, arte alternativo, Reverse, holográfica u otros acabados que se definan.
+
+La rareza de colección no reemplaza ni modifica por sí sola el Grado de Existencia de la carta.
+
+Escala de rareza de colección propuesta:
+- Grado I: Vestigio.
+- Grado II: Manifestación.
+- Grado III: Ascendencia.
+- Grado IV: Trascendencia.
+- Grado V: Singularidad.
+
+Trascendencia y Singularidad deben ser extremadamente difíciles de obtener. Deben sentirse como hallazgos excepcionales y no aparecer con frecuencia habitual.
+
+============================================================
+4. VERSIONES DE UNA MISMA CARTA
+============================================================
+
+Una misma carta puede existir en diferentes presentaciones de colección.
+
+Ejemplo conceptual:
+- LUK normal: presentación estándar.
+- LUK Trascendencia: arte alternativo o Full Art.
+- LUK Singularidad: presentación artística ultra exclusiva, con acabado especial.
+
+Las distintas presentaciones de una carta:
+- Comparten la identidad de la carta base.
+- No reciben estadísticas superiores únicamente por ser más raras.
+- Se registran como versiones distintas dentro de la colección.
+- Pueden tener arte, marco, tratamiento visual, foil, Reverse u otros acabados exclusivos.
+
+No todas las cartas necesitan tener todas las presentaciones. Los acabados especiales pueden reservarse para cartas seleccionadas.
+
+============================================================
+5. PROBABILIDADES INICIALES DE REFERENCIA
+============================================================
+
+La siguiente tabla es el modelo inicial aprobado para pruebas y simulaciones. Las probabilidades son por espacio individual de carta, no por sobre completo.
+
+Rareza             Probabilidad
+Vestigio           75.00 %
+Manifestación      19.00 %
+Ascendencia         5.50 %
+Trascendencia       0.45 %
+Singularidad        0.05 %
+TOTAL             100.00 %
+
+Probabilidades aproximadas de conseguir al menos una carta de cada rareza en un sobre de seis espacios independientes:
+- Trascendencia: aproximadamente 2.67 % por sobre.
+- Singularidad: aproximadamente 0.30 % por sobre.
+
+Frecuencia media teórica:
+- Una Trascendencia por cada 222 cartas aproximadamente.
+- Una Singularidad por cada 2,000 cartas aproximadamente.
+
+IMPORTANTE:
+- Estos porcentajes son valores iniciales para simulación y balanceo; deben poder configurarse.
+- La implementación debe evitar redondeos que alteren el total de 100 %.
+- Antes de publicar la economía definitiva, simular miles de sobres y revisar la frecuencia real de cada rareza.
+- No garantizar una Singularidad por comprar una cantidad fija de sobres.
+- Cualquier futura protección contra mala suerte deberá preservar la exclusividad de Trascendencia y Singularidad.
+
+============================================================
+6. MONEDA Y RECOMPENSAS
+============================================================
+
+Nombre propuesto de la moneda: Fragmentos de Nácar.
+
+La moneda se obtiene jugando y completando actividades. La progresión no debe depender exclusivamente de compras.
+
+Recompensas iniciales propuestas:
+- Victoria en partida: 30 Fragmentos.
+- Derrota: 15 Fragmentos.
+- Primera victoria del día: bono adicional de 20 Fragmentos.
+- Misión diaria: entre 10 y 30 Fragmentos.
+- Logros especiales: recompensa variable.
+
+Precio inicial propuesto:
+- Sobre normal de seis cartas: 100 Fragmentos de Nácar.
+
+Estos valores son parámetros iniciales de economía para probar y ajustar. No deben quedar dispersos como números mágicos en el código; centralizarlos en configuración para poder balancearlos.
+
+Se contempla la existencia futura de sobres de evento o temáticos, con contenidos definidos por temporada, categoría o universo. La estructura exacta de sobres temáticos se detallará posteriormente.
+
+============================================================
+7. CARTAS DUPLICADAS
+============================================================
+
+Regla aprobada:
+- Las cartas duplicadas se conservan.
+- El jugador puede acumular hasta 10 copias de una misma versión de carta.
+- A partir de la copia número 11, el excedente puede convertirse en Fragmentos de Nácar.
+- La conversión no debe ser automática: el jugador puede decidir conservar la copia excedente o convertirla.
+- El conteo se realiza por versión concreta de la carta, no solo por nombre o identidad base.
+
+Ejemplo:
+- LUK normal: 10 copias.
+- LUK Full Art / Trascendencia: 3 copias.
+- LUK Singularidad: 1 copia.
+
+Son tres versiones diferentes y cada una tiene su propio contador. Tener diez copias de LUK normal no limita ni convierte las copias de sus versiones especiales.
+
+La cantidad de Fragmentos recibidos por conversión debe depender de la rareza de la versión y definirse en una tabla de economía posterior. No establecer valores definitivos sin simulación.
+
+============================================================
+8. PRINCIPIOS DE DISEÑO
+============================================================
+
+1. Las cartas de Trascendencia y Singularidad deben ser verdaderamente raras.
+2. Los acabados Full Art, arte alternativo, Reverse y holográficos deben aportar valor visual y coleccionable.
+3. La rareza visual no debe otorgar ventaja competitiva automática.
+4. Los jugadores deben poder obtener sobres jugando, incluso si pierden partidas.
+5. Los duplicados se conservan; el excedente desde la copia 11 puede convertirse voluntariamente.
+6. Cada versión artística se registra y contabiliza por separado.
+7. La economía y las probabilidades deben poder ajustarse sin reescribir el motor.
+8. Los valores aquí descritos son la base de diseño y deben validarse mediante simulaciones y pruebas de juego antes de considerarse balance definitivo.
+
+============================================================
+9. PENDIENTES PARA IMPLEMENTACIÓN
+============================================================
+
+- Definir de forma definitiva los seis espacios y sus posibles reglas de distribución.
+- Definir si habrá sobres normales, temáticos y de evento, y cómo se desbloquean.
+- Diseñar la pantalla de tienda y apertura de sobres.
+- Diseñar la animación de revelación, con presentación especial para Trascendencia y Singularidad.
+- Crear el modelo de datos para versiones de cartas y acabados artísticos.
+- Crear colección con filtros por carta base, rareza y presentación.
+- Implementar recompensas y saldo de Fragmentos.
+- Implementar conversión voluntaria de copias excedentes desde la número 11.
+- Simular probabilidades y economía a gran escala.
+- Ajustar y probar el mazo de 30 cartas en partidas reales.
+
+FIN DEL DOCUMENTO
