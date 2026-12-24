@@ -437,5 +437,35 @@ fun main() {
         assertTrue(blocked, "Cannot spend more fragments than the balance")
     }
 
+
+    test("standard pack generator returns six collection printings without changing gameplay catalog") {
+        val before = catalog.all()
+        val pack = PackGenerator.openStandardPack(catalog, SequenceRandomSource(listOf(0)))
+        assertEquals(6, pack.size)
+        assertTrue(pack.all { it.baseCardId in before.map(CardDefinition::id) })
+        assertTrue(pack.all { it.rarity == CollectionRarity.VESTIGIO })
+        assertEquals(before, catalog.all())
+    }
+
+    test("standard pack generator can produce each configured rarity at exact roll boundaries") {
+        val odds = PackOdds()
+        val boundaries = listOf(0, 7_500, 9_400, 9_950, 9_995)
+        val expected = listOf(
+            CollectionRarity.VESTIGIO,
+            CollectionRarity.MANIFESTACION,
+            CollectionRarity.ASCENDENCIA,
+            CollectionRarity.TRASCENDENCIA,
+            CollectionRarity.SINGULARIDAD
+        )
+        boundaries.zip(expected).forEach { (roll, rarity) ->
+            val pack = PackGenerator.openStandardPack(
+                catalog,
+                SequenceRandomSource(listOf(roll, 0)),
+                odds
+            )
+            assertEquals(rarity, pack.first().rarity)
+        }
+    }
+
     println("\n$testsRun engine tests passed")
 }
