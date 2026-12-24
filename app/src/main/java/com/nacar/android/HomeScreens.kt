@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -277,6 +279,7 @@ private fun DeckEditorRow(card: CardDefinition, amount: Int, onAdd: () -> Unit, 
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PlayerSetupPanel(title: String, name: String, onName: (String) -> Unit, leader: String, onLeader: (String) -> Unit) {
     Surface(color = HomePanel, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, HomeGold.copy(alpha = .25f))) {
