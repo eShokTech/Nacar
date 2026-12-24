@@ -403,7 +403,6 @@ internal fun NacarHomeScreen(
 }
 
 @Composable
-@Composable
 private fun HomeRealityMark(modifier: Modifier = Modifier, muted: Boolean = false) {
     val line = if (muted) Color(0xFFB49A72).copy(alpha = .55f) else Color(0xFF77838A)
     Box(modifier, contentAlignment = Alignment.Center) {
@@ -433,6 +432,7 @@ private fun HomeFeatureTile(title: String, subtitle: String, mark: String, modif
     }
 }
 
+@Composable
 private fun HomeStat(label: String, value: String, modifier: Modifier = Modifier) {
     Surface(modifier, color = HomePanel, shape = RoundedCornerShape(13.dp), border = BorderStroke(1.dp, HomeGold.copy(alpha = .2f))) {
         Column(Modifier.padding(12.dp)) {
