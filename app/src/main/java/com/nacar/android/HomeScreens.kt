@@ -290,12 +290,12 @@ internal fun NacarHomeScreen(
                         Spacer(Modifier.height(7.dp))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text(if (search.isBlank()) "REGISTROS" else "RESULTADOS", color = HomeMuted, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
-                            Text("\${filteredCards.size} CARTAS", color = HomeGold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Text("${filteredCards.size} CARTAS", color = HomeGold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                         }
                         Spacer(Modifier.height(6.dp))
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 18.dp)) {
                             items(filteredCards, key = { it.id }) { card ->
-                                val owned = collectionState.ownedPrintings.filterKeys { it.startsWith("\${card.id}:") }.values.sum()
+                                val owned = collectionState.ownedPrintings.filterKeys { it.startsWith("${card.id}:") }.values.sum()
                                 CardRow(card, owned) { selectedCard = card }
                             }
                         }
@@ -631,7 +631,7 @@ private fun CardRow(card: CardDefinition, amount: Int, onClick: () -> Unit) {
                     Text(card.domain ?: "NÁCAR", color = HomeMuted, fontSize = 8.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Text(
-                    if (card.kind == CardKind.OBJETO) card.description else "VIDA \${card.maxLife ?: "—"}   ·   ATQ \${card.stats.attack}   ·   DEF \${card.stats.defense}",
+                    if (card.kind == CardKind.OBJETO) card.description else "VIDA ${card.maxLife ?: "—"}   ·   ATQ ${card.stats.attack}   ·   DEF ${card.stats.defense}",
                     color = HomeText.copy(alpha = .78f), fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
@@ -642,7 +642,7 @@ private fun CardRow(card: CardDefinition, amount: Int, onClick: () -> Unit) {
                     border = BorderStroke(1.dp, if (amount > 0) HomeGold.copy(alpha = .6f) else HomeMuted.copy(alpha = .18f))
                 ) {
                     Text(
-                        if (amount > 0) "×\$amount" else "—",
+                        if (amount > 0) "×$amount" else "—",
                         Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
                         color = if (amount > 0) HomeGold else HomeMuted,
                         fontWeight = FontWeight.Black, fontSize = 11.sp
