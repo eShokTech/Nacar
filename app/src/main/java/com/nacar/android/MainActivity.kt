@@ -70,12 +70,12 @@ import com.nacar.engine.PackGenerator
 import com.nacar.engine.PackOpeningRecord
 import com.nacar.engine.SeededRandomSource
 
-private val Ink = Color(0xFF100A19)
-private val Plum = Color(0xFF21132F)
-private val Violet = Color(0xFF653A8D)
-private val Gold = Color(0xFFE8BD69)
-private val Parchment = Color(0xFFF4E8D8)
-private val SoftText = Color(0xFFE9DFF2)
+private val Ink = Color(0xFF202326)
+private val Plum = Color(0xFF34393D)
+private val Violet = Color(0xFF77838A)
+private val Gold = Color(0xFFB49A72)
+private val Parchment = Color(0xFFD8D5CC)
+private val SoftText = Color(0xFFE5E2DA)
 private val Green = Color(0xFF86C59A)
 private val Red = Color(0xFFE68B91)
 
