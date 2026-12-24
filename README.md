@@ -4,7 +4,7 @@ NÁCAR es un juego de cartas coleccionables de fantasía y alteración de la rea
 
 ## Estado actual
 
-**Versión 0.1.28: primera expansión de interfaz del cliente Android.**
+**Versión 0.1.29: primera expansión de interfaz del cliente Android.**
 
 - Hub principal con navegación a Inicio, Colección y Constructor de mazos.
 - Catálogo navegable con búsqueda, filtros por tipo y ficha detallada de cada carta.
