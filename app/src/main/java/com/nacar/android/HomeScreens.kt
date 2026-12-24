@@ -81,7 +81,7 @@ internal fun NacarHomeScreen(
                     Text("NÁCAR", color = HomeGold, fontSize = 31.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
                     Text("EL MUNDO NO ESTÁ ESCRITO", color = HomeMuted, fontSize = 9.sp, letterSpacing = 2.sp)
                 }
-                Text("0.1.28", color = HomeGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("0.1.29", color = HomeGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(18.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
