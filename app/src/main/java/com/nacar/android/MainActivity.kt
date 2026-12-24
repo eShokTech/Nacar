@@ -761,53 +761,137 @@ private fun CardTile(
     card: CardProjection,
     definition: CardDefinition?,
     selected: Boolean,
+    inHand: Boolean = false,
     onClick: () -> Unit
 ) {
     val isObject = card.kind == CardKind.OBJETO
+    val cardName = card.name ?: "Carta oculta"
+    val stats = card.stats
+    val accent = when {
+        card.isIllusion -> Color(0xFF88D5E8)
+        isObject -> Color(0xFF8DCEDB)
+        card.isLeader -> Gold
+        else -> Violet
+    }
     Card(
-        modifier = Modifier.width(158.dp).clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier
+            .width(if (inHand) 174.dp else 158.dp)
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(if (inHand) 18.dp else 14.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (selected) Color(0xFF49305C) else Color(0xFF1E152A)
         ),
-        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) Gold else Violet.copy(alpha = 0.7f))
+        border = BorderStroke(
+            if (selected) 2.dp else 1.dp,
+            if (selected) Gold else accent.copy(alpha = 0.68f)
+        )
     ) {
-        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(card.name ?: "Carta oculta", color = Gold, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.padding(if (inHand) 9.dp else 10.dp), verticalArrangement = Arrangement.spacedBy(if (inHand) 6.dp else 4.dp)) {
             Text(
-                definition?.let { it.domain ?: if (it.kind == CardKind.OBJETO) "Objeto" else "NÁCAR" } ?: "Oculta",
-                color = SoftText.copy(alpha = 0.7f),
-                fontSize = 10.sp
-            )
-            if (!isObject && !card.isFaceDown) {
-                Text(
-                    "${card.currentLife ?: 0}/${card.maxLife ?: 0} ♥",
-                    color = Parchment,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp
-                )
-                val stats = card.stats
-                Text(
-                    "ATQ ${card.currentAttack ?: stats?.attack ?: 0}  ·  DEF ${card.currentDefense ?: stats?.defense ?: 0}",
-                    color = Gold.copy(alpha = 0.95f),
-                    fontSize = 11.sp
-                )
-                if (card.isLeader) Text("PORTADOR", color = Green, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                if (card.isIllusion) Text("ILUSIÓN", color = Color(0xFF88D5E8), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-            } else if (isObject) {
-                Text("OBJETO", color = Color(0xFF8DCEDB), fontWeight = FontWeight.Bold, fontSize = 10.sp)
-            } else {
-                Text("Boca abajo", color = SoftText, fontSize = 11.sp)
-            }
-            Text(
-                definition?.description ?: if (card.isFaceDown) "Información oculta." else "",
-                color = SoftText.copy(alpha = 0.78f),
-                fontSize = 9.sp,
-                lineHeight = 12.sp,
-                maxLines = 4,
+                cardName,
+                color = Gold,
+                fontWeight = FontWeight.Bold,
+                fontSize = if (inHand) 14.sp else 15.sp,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            if (card.canAttackNow == true) Text("LISTO PARA ATACAR", color = Green, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    if (card.isFaceDown) "DESCONOCIDA" else definition?.kind?.name?.replace('_', ' ') ?: if (isObject) "OBJETO" else "ENTIDAD",
+                    color = accent,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 8.sp,
+                    maxLines = 1
+                )
+                Text(
+                    definition?.domain ?: "NÁCAR",
+                    color = SoftText.copy(alpha = 0.65f),
+                    fontSize = 8.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            if (inHand) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(94.dp)
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(Color(0xFF4A315C), Color(0xFF24162F), Color(0xFF171020))
+                            ),
+                            RoundedCornerShape(10.dp)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        if (card.isFaceDown) "?" else cardName.firstOrNull()?.uppercase() ?: "✦",
+                        color = Gold.copy(alpha = 0.88f),
+                        fontSize = 42.sp,
+                        fontWeight = FontWeight.Black
+                    )
+                    Text(
+                        "ILUSTRACIÓN",
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp),
+                        color = SoftText.copy(alpha = 0.45f),
+                        fontSize = 7.sp,
+                        letterSpacing = 1.4.sp
+                    )
+                }
+                if (!isObject && !card.isFaceDown) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("${card.currentLife ?: 0}/${card.maxLife ?: 0} ♥", color = Parchment, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("⚔ ${card.currentAttack ?: stats?.attack ?: 0}  ◈ ${card.currentDefense ?: stats?.defense ?: 0}", color = Gold, fontSize = 10.sp)
+                    }
+                } else {
+                    Text(if (card.isFaceDown) "Información oculta" else "Objeto / equipo", color = SoftText, fontSize = 10.sp)
+                }
+                Text(
+                    definition?.description ?: if (card.isFaceDown) "Información oculta." else "Sin descripción.",
+                    color = SoftText.copy(alpha = 0.78f),
+                    fontSize = 9.sp,
+                    lineHeight = 12.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            } else {
+                if (!isObject && !card.isFaceDown) {
+                    Text(
+                        "${card.currentLife ?: 0}/${card.maxLife ?: 0} ♥",
+                        color = Parchment,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp
+                    )
+                    Text(
+                        "ATQ ${card.currentAttack ?: stats?.attack ?: 0}  ·  DEF ${card.currentDefense ?: stats?.defense ?: 0}",
+                        color = Gold.copy(alpha = 0.95f),
+                        fontSize = 11.sp
+                    )
+                    if (card.isLeader) Text("PORTADOR", color = Green, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    if (card.isIllusion) Text("ILUSIÓN", color = Color(0xFF88D5E8), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                } else if (isObject) {
+                    Text("OBJETO", color = accent, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                } else {
+                    Text("Boca abajo", color = SoftText, fontSize = 11.sp)
+                }
+                Text(
+                    definition?.description ?: if (card.isFaceDown) "Información oculta." else "",
+                    color = SoftText.copy(alpha = 0.78f),
+                    fontSize = 9.sp,
+                    lineHeight = 12.sp,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (card.canAttackNow == true) Text("LISTO PARA ATACAR", color = Green, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            }
         }
     }
 }
