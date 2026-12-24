@@ -39,3 +39,10 @@ Geometría simétrica, líneas finas, curvas controladas, marcos con remates y d
 ## Alcance de esta primera implementación
 
 Se establece la paleta neutral en los temas y pantallas actuales como primera migración. Esto no representa todavía el rediseño completo de navegación, composición, cartas, sobres ni tablero. Las ilustraciones y plantillas de cartas permanecen intactas.
+
+
+## Apertura de sobres
+- El sobre se presenta como un objeto físico, no como un botón plano.
+- La interacción se divide en corte del sello, apertura del envoltorio y revelación individual de las seis cartas.
+- La carta de mayor rareza incluida en el sobre ocupa siempre la sexta posición.
+- La identidad del sobre permanece neutral respecto a los colores de los sets.
