@@ -87,7 +87,7 @@ internal fun NacarHomeScreen(
                     Text("NÁCAR", color = HomeGold, fontSize = 31.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
                     Text("EL MUNDO NO ESTÁ ESCRITO", color = HomeMuted, fontSize = 9.sp, letterSpacing = 2.sp)
                 }
-                Text("0.1.30", color = HomeGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("0.1.31", color = HomeGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(14.dp))
             Surface(
@@ -114,61 +114,105 @@ internal fun NacarHomeScreen(
             when (section) {
                 "inicio" -> {
                     LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
                         modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(bottom = 18.dp)
+                        contentPadding = PaddingValues(bottom = 24.dp)
                     ) {
                         item {
-                            Surface(
-                                color = Color(0xFF30363A),
-                                shape = RoundedCornerShape(26.dp),
-                                border = BorderStroke(1.dp, Color(0xFFB49A72).copy(alpha = .55f))
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Box(Modifier.fillMaxWidth()) {
-                                    Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 4.dp)) {
-                                        HomeRealityMark(Modifier.size(188.dp), muted = true)
-                                    }
-                                    Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                                        Text("UN JUEGO SOBRE LA REALIDAD", color = HomeMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                                        Text("Todo puede\nser distinto.", color = HomeText, fontSize = 34.sp, fontWeight = FontWeight.Black, lineHeight = 37.sp)
-                                        Text("Explora sus fragmentos. Reúne Portadores. Decide qué permanece y qué cambia.",
-                                            color = HomeMuted, fontSize = 13.sp, lineHeight = 19.sp, modifier = Modifier.fillMaxWidth(.82f))
-                                        Spacer(Modifier.height(6.dp))
-                                        Button(onClick = { section = "jugar" }, modifier = Modifier.fillMaxWidth().height(54.dp),
-                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD8D5CC), contentColor = HomeInk),
-                                            shape = RoundedCornerShape(13.dp)) {
-                                            Text("PREPARAR PARTIDA", fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
-                                        }
-                                        Text("PARTIDA LOCAL · 2 JUGADORES · 1 DISPOSITIVO", color = HomeMuted, fontSize = 8.sp, letterSpacing = 1.sp)
+                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text("VIAJERO", color = HomeMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                    Text("JUGADOR LOCAL", color = HomeText, fontSize = 14.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                                }
+                                Surface(color = HomePanel, shape = RoundedCornerShape(30.dp), border = BorderStroke(1.dp, HomeGold.copy(alpha = .35f))) {
+                                    Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                        Box(Modifier.size(7.dp).background(Color(0xFF9EBAA5), RoundedCornerShape(50)))
+                                        Text("PROTOCOLO ACTIVO", color = HomeMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = .7.sp)
                                     }
                                 }
                             }
                         }
                         item {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                                HomeStat("CARTAS EN CATÁLOGO", allCards.size.toString(), Modifier.weight(1f))
-                                HomeStat("IMPRESIONES OBTENIDAS", collectionState.ownedPrintings.values.sum().toString(), Modifier.weight(1f))
-                            }
-                        }
-                        item {
-                            Text("TU ESPACIO", color = HomeMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                            Spacer(Modifier.height(8.dp))
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                HomeFeatureTile("COLECCIÓN", "Explora tus cartas", "01", Modifier.weight(1f)) { section = "coleccion" }
-                                HomeFeatureTile("SOBRES", "Descubre impresiones", "02", Modifier.weight(1f)) { section = "sobres" }
-                            }
-                            Spacer(Modifier.height(10.dp))
-                            HomeFeatureTile("CONSTRUCTOR DE MAZOS", "Prepara tus cartas para el campo", "03", Modifier.fillMaxWidth()) { section = "mazo" }
-                        }
-                        item {
-                            Surface(color = Color(0xFFE2DFD7), contentColor = Color(0xFF202326),
-                                shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, Color(0xFFB49A72).copy(alpha = .55f))) {
-                                Row(Modifier.fillMaxWidth().clickable(onClick = onUpdates).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                        Text("CENTRO DE ACTUALIZACIONES", color = Color(0xFF34393D), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
-                                        Text("Mantén NÁCAR al día.", color = Color(0xFF202326), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Surface(
+                                color = Color(0xFF292F33),
+                                shape = RoundedCornerShape(26.dp),
+                                border = BorderStroke(1.dp, HomeGold.copy(alpha = .55f))
+                            ) {
+                                Box(Modifier.fillMaxWidth().heightIn(min = 340.dp)) {
+                                    Box(Modifier.align(Alignment.TopEnd).padding(top = 18.dp, end = 2.dp)) {
+                                        HomeRealityMark(Modifier.size(220.dp), muted = true)
                                     }
-                                    Text("↗", color = Color(0xFF77838A), fontSize = 25.sp)
+                                    Box(
+                                        Modifier.align(Alignment.TopEnd).padding(top = 28.dp, end = 18.dp)
+                                            .size(9.dp).background(HomeGold.copy(alpha = .75f), RoundedCornerShape(50))
+                                    )
+                                    Column(
+                                        Modifier.fillMaxWidth().padding(start = 21.dp, end = 21.dp, top = 25.dp, bottom = 21.dp),
+                                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Text("NÁCAR  /  EL UMBRAL", color = HomeGold, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 2.2.sp)
+                                        Text("La realidad\nno tiene una\nsola forma.", color = HomeText, fontSize = 35.sp, lineHeight = 37.sp, fontWeight = FontWeight.Black)
+                                        Text(
+                                            "Reúne a tus Portadores. Construye tu estrategia. Decide qué lado de la realidad prevalece.",
+                                            color = HomeMuted, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.fillMaxWidth(.88f)
+                                        )
+                                        Spacer(Modifier.height(5.dp))
+                                        Button(
+                                            onClick = { section = "jugar" },
+                                            modifier = Modifier.fillMaxWidth().height(56.dp),
+                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD8D5CC), contentColor = HomeInk),
+                                            shape = RoundedCornerShape(14.dp)
+                                        ) {
+                                            Text("▶   JUGAR AHORA", fontWeight = FontWeight.Black, letterSpacing = 1.3.sp, fontSize = 13.sp)
+                                        }
+                                        Text("DUELO LOCAL  ·  DOS JUGADORES  ·  UN DISPOSITIVO", color = HomeMuted, fontSize = 8.sp, letterSpacing = .8.sp)
+                                    }
+                                }
+                            }
+                        }
+                        item {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("TU NÁCAR", color = HomeText, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.8.sp)
+                                Text("RESUMEN DE CUENTA", color = HomeMuted, fontSize = 8.sp, letterSpacing = 1.sp)
+                            }
+                            Spacer(Modifier.height(9.dp))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                LobbyStat("CARTAS", allCards.size.toString(), Modifier.weight(1f), "CATÁLOGO")
+                                LobbyStat("OBTENIDAS", collectionState.ownedPrintings.values.sum().toString(), Modifier.weight(1f), "IMPRESIONES")
+                                LobbyStat("MAZO", deckCardIds.size.toString(), Modifier.weight(1f), "CARTAS")
+                            }
+                        }
+                        item {
+                            Text("ACCESO RÁPIDO", color = HomeText, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.8.sp)
+                            Spacer(Modifier.height(9.dp))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                LobbyModeTile("COLECCIÓN", "Explora tus cartas", "▤", Modifier.weight(1f)) { section = "coleccion" }
+                                LobbyModeTile("SOBRES", "Abre y revela", "✦", Modifier.weight(1f)) { section = "sobres" }
+                            }
+                            Spacer(Modifier.height(9.dp))
+                            LobbyModeTile("CONSTRUCTOR DE MAZOS", "Prepara tu estrategia antes del duelo", "♜", Modifier.fillMaxWidth()) { section = "mazo" }
+                        }
+                        item {
+                            Surface(
+                                color = Color(0xFFE2DFD7),
+                                contentColor = HomeInk,
+                                shape = RoundedCornerShape(18.dp),
+                                border = BorderStroke(1.dp, HomeGold.copy(alpha = .55f))
+                            ) {
+                                Row(
+                                    Modifier.fillMaxWidth().clickable(onClick = onUpdates).padding(16.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text("CENTRO DE ACTUALIZACIONES", color = Color(0xFF34393D), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                                        Text("NÁCAR · Versión 0.1.31", color = HomeInk, fontSize = 15.sp, fontWeight = FontWeight.Black)
+                                        Text("Consulta las novedades del juego.", color = Color(0xFF596166), fontSize = 10.sp)
+                                    }
+                                    Text("↗", color = Color(0xFF596166), fontSize = 26.sp)
                                 }
                             }
                         }
@@ -399,6 +443,51 @@ internal fun NacarHomeScreen(
                 }
             },
             confirmButton = { TextButton(onClick = { selectedCard = null }) { Text("CERRAR", color = HomeGold) } })
+    }
+}
+
+
+@Composable
+private fun LobbyStat(label: String, value: String, modifier: Modifier = Modifier, caption: String) {
+    Surface(
+        modifier = modifier,
+        color = HomePanel,
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, HomeViolet.copy(alpha = .45f))
+    ) {
+        Column(Modifier.padding(horizontal = 10.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(value, color = HomeText, fontSize = 22.sp, fontWeight = FontWeight.Black)
+            Text(label, color = HomeGold, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = .5.sp)
+            Text(caption, color = HomeMuted, fontSize = 7.sp, letterSpacing = .5.sp)
+        }
+    }
+}
+
+@Composable
+private fun LobbyModeTile(title: String, subtitle: String, symbol: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(
+        modifier = modifier,
+        color = Color(0xFF30363A),
+        shape = RoundedCornerShape(17.dp),
+        border = BorderStroke(1.dp, HomeViolet.copy(alpha = .55f))
+    ) {
+        Row(
+            Modifier.fillMaxWidth().clickable(onClick = onClick).padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                Modifier.size(43.dp).background(HomeInk, RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(symbol, color = HomeGold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, color = HomeText, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = .7.sp)
+                Text(subtitle, color = HomeMuted, fontSize = 9.sp)
+            }
+            Text("›", color = HomeGold, fontSize = 25.sp)
+        }
     }
 }
 
