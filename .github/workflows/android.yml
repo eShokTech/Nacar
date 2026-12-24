@@ -48,7 +48,9 @@ jobs:
           gradle --no-daemon --stacktrace \
             :engine:engineSpec \
             :app:assembleDebug \
-            :app:lintDebug
+            :app:lintDebug \\
+            -PnacarVersionCode=${{ github.run_number }} \\
+            -PnacarVersionName=0.1.${{ github.run_number }}
 
       - name: Upload installable debug APK
         uses: actions/upload-artifact@v7
