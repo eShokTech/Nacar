@@ -36,11 +36,11 @@ Cada push a `main` y cada ejecución manual de **NÁCAR Android** compila el jue
 
 ## Tecnología
 
-- Kotlin 2.5.0
-- Android Gradle Plugin 9.6.0
-- Gradle 9.9.4
-- Jetpack Compose con BOM estable 2026.09.00
-- Android SDK 36, mínimo Android 8.0 (API 26)
+- Kotlin 2.2.10
+- Android Gradle Plugin 9.4.1
+- Gradle 9.6.0
+- Jetpack Compose con BOM 2026.09.00
+- Android compile SDK 37, target SDK 36, mínimo Android 8.0 (API 26)
 - Java 17 bytecode; CI con JDK 21
 
 ## Validación local
@@ -63,3 +63,7 @@ app/build/outputs/apk/debug/app-debug.apk
 La primera versión no incorpora multijugador por internet, matchmaking, cuentas, editor de mazos, sincronización en nube, sistema general de energía ni tablero de zonas. Las habilidades que dependen de reglas aún no definidas se identifican como pendientes en la documentación del motor y no se ejecutan de forma inventada.
 
 El siguiente ciclo se enfocará en probar partidas reales, balancear los números y seguir incorporando las cartas aprobadas.
+
+## Actualizaciones dentro del juego
+
+El cliente ya incluye el Centro de Actualizaciones. Para habilitar descargas compatibles con instalaciones existentes, configura la firma estable descrita en [Firma y actualizaciones](docs/FIRMA_Y_ACTUALIZACIONES.md). Sin esa firma, Actions seguirá produciendo APK debug de pruebas, pero no publicará un APK de actualización dentro del juego.
