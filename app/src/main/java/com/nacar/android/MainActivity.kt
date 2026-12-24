@@ -3,6 +3,7 @@ package com.nacar.android
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -64,6 +65,10 @@ import com.nacar.engine.MatchSetup
 import com.nacar.engine.PlayerSetup
 import com.nacar.engine.PublicGameView
 import com.nacar.engine.CardProjection
+import com.nacar.engine.CollectionState
+import com.nacar.engine.PackGenerator
+import com.nacar.engine.PackOpeningRecord
+import com.nacar.engine.SeededRandomSource
 
 private val Ink = Color(0xFF100A19)
 private val Plum = Color(0xFF21132F)
@@ -108,6 +113,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun NacarApp() {
     val catalog = remember { DefaultCards.catalog() }
+    val collectionStorage = remember { CollectionStorage(LocalContext.current) }
+    var collectionState by remember { mutableStateOf(collectionStorage.load()) }
     var engine by remember { mutableStateOf<GameEngine?>(null) }
     var viewerId by remember { mutableStateOf("p1") }
     var view by remember { mutableStateOf<PublicGameView?>(null) }
@@ -146,6 +153,19 @@ private fun NacarApp() {
         NacarHomeScreen(
             catalog = catalog,
             deckCardIds = deckCardIds,
+            collectionState = collectionState,
+            onOpenPack = {
+                val now = System.currentTimeMillis()
+                val pack = PackGenerator.openStandardPack(catalog, SeededRandomSource(now))
+                val record = PackOpeningRecord(
+                    openingId = "pack-$now",
+                    openedAtEpochMillis = now,
+                    printingIds = pack.map { it.printingId }
+                )
+                collectionState = collectionState.recordOpening(record)
+                collectionStorage.save(collectionState)
+                pack
+            },
             onDeckChange = { deckCardIds = it },
             onUpdates = { showUpdates = true },
             onStart = { p1Name, p1Leader, p2Name, p2Leader, deck ->
