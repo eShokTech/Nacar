@@ -74,7 +74,8 @@ internal fun UpdateCenter(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val installed = remember {
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
-        val code = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else @Suppress("DEPRECATION") info.versionCode.toLong()
+        @Suppress("DEPRECATION")
+        val code = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
         "v${info.versionName ?: "0.1.0"} · build $code" to code
     }
 
@@ -246,7 +247,7 @@ private suspend fun fetchNacarRelease(): NacarRelease = withContext(Dispatchers.
         var apkUrl: String? = null
         for (index in 0 until assets.length()) {
             val asset = assets.getJSONObject(index)
-            if (asset.optString("name") == "app-debug.apk") {
+            if (asset.optString("name") == "app-release.apk") {
                 apkUrl = asset.optString("browser_download_url")
                 break
             }
