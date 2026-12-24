@@ -91,11 +91,14 @@ internal fun NacarHomeScreen(
     ) {
         Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Column {
-                    Text("NÁCAR", color = HomeGold, fontSize = 31.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
-                    Text("EL MUNDO NO ESTÁ ESCRITO", color = HomeMuted, fontSize = 9.sp, letterSpacing = 2.sp)
+                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text("NÁCAR", color = HomeGold, fontSize = 29.sp, fontWeight = FontWeight.Black, letterSpacing = 4.sp)
+                        Text("◇", color = HomeGold, fontSize = 22.sp)
+                    }
+                    Text("T C G   ·   EL MUNDO NO ESTÁ ESCRITO", color = HomeMuted, fontSize = 8.sp, letterSpacing = 1.35.sp)
                 }
-                Text("0.1.33", color = HomeGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("0.1.34", color = HomeGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(14.dp))
             Surface(
@@ -217,7 +220,7 @@ internal fun NacarHomeScreen(
                                 ) {
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Text("CENTRO DE ACTUALIZACIONES", color = Color(0xFF34393D), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
-                                        Text("NÁCAR · Versión 0.1.33", color = HomeInk, fontSize = 15.sp, fontWeight = FontWeight.Black)
+                                        Text("NÁCAR · Versión 0.1.34", color = HomeInk, fontSize = 15.sp, fontWeight = FontWeight.Black)
                                         Text("Consulta las novedades del juego.", color = Color(0xFF596166), fontSize = 10.sp)
                                     }
                                     Text("↗", color = Color(0xFF596166), fontSize = 26.sp)
