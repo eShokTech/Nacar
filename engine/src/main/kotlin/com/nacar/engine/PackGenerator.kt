@@ -33,6 +33,6 @@ object PackGenerator {
                 rarity = rarity,
                 finish = finish
             )
-        }
+        }.sortedBy { it.rarity.ordinal }
     }
 }
