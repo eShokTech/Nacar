@@ -87,7 +87,7 @@ internal fun NacarHomeScreen(
                     Text("NÁCAR", color = HomeGold, fontSize = 31.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
                     Text("EL MUNDO NO ESTÁ ESCRITO", color = HomeMuted, fontSize = 9.sp, letterSpacing = 2.sp)
                 }
-                Text("0.1.31", color = HomeGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("0.1.32", color = HomeGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(14.dp))
             Surface(
@@ -209,7 +209,7 @@ internal fun NacarHomeScreen(
                                 ) {
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Text("CENTRO DE ACTUALIZACIONES", color = Color(0xFF34393D), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
-                                        Text("NÁCAR · Versión 0.1.31", color = HomeInk, fontSize = 15.sp, fontWeight = FontWeight.Black)
+                                        Text("NÁCAR · Versión 0.1.32", color = HomeInk, fontSize = 15.sp, fontWeight = FontWeight.Black)
                                         Text("Consulta las novedades del juego.", color = Color(0xFF596166), fontSize = 10.sp)
                                     }
                                     Text("↗", color = Color(0xFF596166), fontSize = 26.sp)
@@ -219,23 +219,82 @@ internal fun NacarHomeScreen(
                     }
                 }
                 "coleccion" -> {
+                    val ownedTotal = collectionState.ownedPrintings.values.sum()
+                    val uniqueOwned = collectionState.ownedPrintings.count { it.value > 0 }
                     Column(Modifier.weight(1f)) {
-                        Text("ARCHIVO DE NÁCAR", color = HomeGold, fontWeight = FontWeight.Black, fontSize = 19.sp)
-                        Text("${allCards.size} cartas registradas en el catálogo", color = HomeMuted, fontSize = 12.sp)
-                        Spacer(Modifier.height(10.dp))
-                        OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(),
-                            placeholder = { Text("Buscar carta, dominio o habilidad") }, singleLine = true,
-                            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = HomeText, unfocusedTextColor = HomeText))
-                        Spacer(Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            listOf("TODAS", "PORTADOR", "UNIDAD", "CRIATURA", "OBJETO").forEach { value ->
-                                FilterChip(selected = filter == value, onClick = { filter = value }, label = { Text(value, fontSize = 9.sp) })
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text("ARCHIVO DE NÁCAR", color = HomeGold, fontWeight = FontWeight.Black, fontSize = 20.sp, letterSpacing = 1.sp)
+                                Text("El registro de todas las entidades conocidas.", color = HomeMuted, fontSize = 10.sp)
+                            }
+                            HomeRealityMark(Modifier.size(43.dp), muted = true)
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        Surface(color = Color(0xFF2B3034), shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, HomeGold.copy(alpha = .32f))) {
+                            Row(Modifier.fillMaxWidth().padding(13.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(allCards.size.toString(), color = HomeText, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                                    Text("CARTAS EN CATÁLOGO", color = HomeMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = .6.sp)
+                                }
+                                Box(Modifier.width(1.dp).height(38.dp).background(HomeMuted.copy(alpha = .25f)))
+                                Column(Modifier.weight(1f)) {
+                                    Text(uniqueOwned.toString(), color = HomeGold, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                                    Text("TIPOS OBTENIDOS", color = HomeMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = .6.sp)
+                                }
+                                Box(Modifier.width(1.dp).height(38.dp).background(HomeMuted.copy(alpha = .25f)))
+                                Column(Modifier.weight(1f)) {
+                                    Text(ownedTotal.toString(), color = HomeText, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                                    Text("IMPRESIONES", color = HomeMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = .6.sp)
+                                }
                             }
                         }
+                        Spacer(Modifier.height(10.dp))
+                        OutlinedTextField(
+                            value = search,
+                            onValueChange = { search = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = { Text("Buscar carta, dominio o habilidad", fontSize = 12.sp) },
+                            leadingIcon = { Text("⌕", color = HomeGold, fontSize = 22.sp) },
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = HomeText, unfocusedTextColor = HomeText,
+                                focusedBorderColor = HomeGold, unfocusedBorderColor = HomeViolet.copy(alpha = .55f),
+                                cursorColor = HomeGold
+                            )
+                        )
                         Spacer(Modifier.height(8.dp))
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Row(
+                            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            listOf("TODAS", "PORTADOR", "UNIDAD", "CRIATURA", "OBJETO").forEach { value ->
+                                FilterChip(
+                                    selected = filter == value,
+                                    onClick = { filter = value },
+                                    label = { Text(value, fontSize = 9.sp, fontWeight = FontWeight.Bold) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = HomeGold,
+                                        selectedLabelColor = HomeInk,
+                                        labelColor = HomeMuted
+                                    ),
+                                    border = FilterChipDefaults.filterChipBorder(
+                                        enabled = true, selected = filter == value,
+                                        borderColor = HomeViolet.copy(alpha = .45f),
+                                        selectedBorderColor = HomeGold
+                                    )
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(7.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text(if (search.isBlank()) "REGISTROS" else "RESULTADOS", color = HomeMuted, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+                            Text("\${filteredCards.size} CARTAS", color = HomeGold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 18.dp)) {
                             items(filteredCards, key = { it.id }) { card ->
-                                val owned = collectionState.ownedPrintings.filterKeys { it.startsWith("${card.id}:") }.values.sum()
+                                val owned = collectionState.ownedPrintings.filterKeys { it.startsWith("\${card.id}:") }.values.sum()
                                 CardRow(card, owned) { selectedCard = card }
                             }
                         }
@@ -546,20 +605,50 @@ private fun HomeAction(title: String, description: String, action: String, onCli
 
 @Composable
 private fun CardRow(card: CardDefinition, amount: Int, onClick: () -> Unit) {
-    Surface(color = HomePanel, shape = RoundedCornerShape(13.dp), border = BorderStroke(1.dp, HomeGold.copy(alpha = .18f))) {
-        Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(Modifier.size(43.dp), color = Brush.verticalGradient(listOf(HomeViolet, HomeInk)).let { HomeViolet }, shape = RoundedCornerShape(9.dp)) {
-                Box(contentAlignment = Alignment.Center) { Text(card.name.take(1).uppercase(), color = HomeGold, fontWeight = FontWeight.Black, fontSize = 20.sp) }
+    val kindLabel = card.kind.name.replace('_', ' ')
+    Surface(
+        color = Color(0xFF2D3337),
+        shape = RoundedCornerShape(15.dp),
+        border = BorderStroke(1.dp, if (amount > 0) HomeGold.copy(alpha = .48f) else HomeViolet.copy(alpha = .38f))
+    ) {
+        Row(
+            Modifier.fillMaxWidth().clickable(onClick = onClick).padding(11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(11.dp)
+        ) {
+            Box(
+                Modifier.width(5.dp).height(62.dp).background(
+                    Brush.verticalGradient(listOf(HomeGold.copy(alpha = .95f), HomeViolet.copy(alpha = .45f))),
+                    RoundedCornerShape(5.dp)
+                )
+            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(card.name, color = HomeText, fontWeight = FontWeight.Black, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(kindLabel, color = HomeGold, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = .6.sp)
+                    Text("·", color = HomeMuted, fontSize = 9.sp)
+                    Text(card.domain ?: "NÁCAR", color = HomeMuted, fontSize = 8.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Text(
+                    if (card.kind == CardKind.OBJETO) card.description else "VIDA \${card.maxLife ?: "—"}   ·   ATQ \${card.stats.attack}   ·   DEF \${card.stats.defense}",
+                    color = HomeText.copy(alpha = .78f), fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
             }
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(card.name, color = HomeText, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("${card.kind.name.replace('_', ' ')} · ${card.domain ?: "NÁCAR"}", color = HomeMuted, fontSize = 9.sp)
-                Text(if (card.kind == CardKind.OBJETO) card.description else "VIDA ${card.maxLife} · ATQ ${card.stats.attack} · DEF ${card.stats.defense}",
-                    color = HomeGold, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Surface(
+                    color = if (amount > 0) HomeGold.copy(alpha = .16f) else HomeInk.copy(alpha = .65f),
+                    shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(1.dp, if (amount > 0) HomeGold.copy(alpha = .6f) else HomeMuted.copy(alpha = .18f))
+                ) {
+                    Text(
+                        if (amount > 0) "×\$amount" else "—",
+                        Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                        color = if (amount > 0) HomeGold else HomeMuted,
+                        fontWeight = FontWeight.Black, fontSize = 11.sp
+                    )
+                }
+                Text(if (amount > 0) "OBTENIDA" else "NO OBTENIDA", color = HomeMuted, fontSize = 6.sp, fontWeight = FontWeight.Bold, letterSpacing = .4.sp)
             }
-            if (amount > 0) Text("×$amount", color = HomeGold, fontWeight = FontWeight.Black)
-            Text("›", color = HomeMuted, fontSize = 22.sp)
         }
     }
 }
