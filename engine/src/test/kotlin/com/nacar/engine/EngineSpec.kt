@@ -380,5 +380,62 @@ fun main() {
         assertThrows { engine.endTurn() }
     }
 
+
+    test("collection printings keep alternate art separate from the base card") {
+        val normal = CardPrinting("luk-standard", "luk")
+        val fullArt = CardPrinting("luk-full-art", "luk", CollectionRarity.TRASCENDENCIA, CardFinish.FULL_ART)
+        val state = CollectionState().award(normal.printingId, 2).award(fullArt.printingId)
+        assertEquals(2, state.count("luk-standard"))
+        assertEquals(1, state.count("luk-full-art"))
+        assertEquals(0, state.count("luk"))
+        assertEquals(normal.baseCardId, fullArt.baseCardId)
+    }
+
+    test("collection pack odds preserve approved rare probabilities in basis points") {
+        val odds = PackOdds()
+        assertEquals(10_000, odds.totalBasisPoints)
+        assertEquals(45, odds.weightFor(CollectionRarity.TRASCENDENCIA))
+        assertEquals(5, odds.weightFor(CollectionRarity.SINGULARIDAD))
+    }
+
+    test("a standard pack opening records six printings and awards each one") {
+        val cards = listOf("luk-standard", "rok-standard", "caballero", "tirador", "luk-standard", "kret-standard")
+        val opening = PackOpeningRecord("pack-001", 1_800_000_000_000, cards)
+        val state = CollectionState(fragments = 100).recordOpening(opening)
+        assertEquals(1, state.packHistory.size)
+        assertEquals(2, state.count("luk-standard"))
+        assertEquals(1, state.count("kret-standard"))
+        assertEquals(100L, state.fragments)
+    }
+
+    test("copies are retained through ten and only excess copies can be converted") {
+        val tenCopies = CollectionState().award("luk-standard", 10)
+        var blocked = false
+        try {
+            tenCopies.convertExcessCopy("luk-standard", 3, 100)
+        } catch (_: IllegalArgumentException) {
+            blocked = true
+        }
+        assertTrue(blocked, "The first ten copies must not be convertible")
+        val elevenCopies = tenCopies.award("luk-standard")
+        val converted = elevenCopies.convertExcessCopy("luk-standard", 7, 200)
+        assertEquals(10, converted.count("luk-standard"))
+        assertEquals(7L, converted.fragments)
+        assertEquals(1, converted.conversionHistory.size)
+    }
+
+    test("fragment balance supports earning and spending without negative balance") {
+        val funded = CollectionState().addFragments(150)
+        val afterPurchase = funded.spendFragments(100)
+        assertEquals(50L, afterPurchase.fragments)
+        var blocked = false
+        try {
+            afterPurchase.spendFragments(51)
+        } catch (_: IllegalArgumentException) {
+            blocked = true
+        }
+        assertTrue(blocked, "Cannot spend more fragments than the balance")
+    }
+
     println("\n$testsRun engine tests passed")
 }
