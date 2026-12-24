@@ -30,12 +30,12 @@ import com.nacar.engine.CardKind
 import com.nacar.engine.CardPrinting
 import com.nacar.engine.CollectionState
 
-private val HomeInk = Color(0xFF100A19)
-private val HomePanel = Color(0xFF21132F)
-private val HomeGold = Color(0xFFE8BD69)
-private val HomeText = Color(0xFFE9DFF2)
-private val HomeMuted = Color(0xFFB9A9C8)
-private val HomeViolet = Color(0xFF8052A5)
+private val HomeInk = Color(0xFF202326)
+private val HomePanel = Color(0xFF34393D)
+private val HomeGold = Color(0xFFB49A72)
+private val HomeText = Color(0xFFE5E2DA)
+private val HomeMuted = Color(0xFFB4B8B8)
+private val HomeViolet = Color(0xFF77838A)
 
 private val homeLeaders = listOf(
     "luk" to "Luk", "rok" to "Rok", "sektir" to "Sektir", "tuiq" to "Tuiq",
@@ -79,7 +79,7 @@ internal fun NacarHomeScreen(
     val counts = deckCardIds.groupingBy { it }.eachCount()
 
     Box(
-        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF30203F), HomeInk, Color(0xFF08060D))))
+        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF454B4F), HomeInk, Color(0xFF15181A))))
     ) {
         Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -91,7 +91,7 @@ internal fun NacarHomeScreen(
             }
             Spacer(Modifier.height(14.dp))
             Surface(
-                color = Color(0xCC170F22),
+                color = Color(0xCC34393D),
                 shape = RoundedCornerShape(18.dp),
                 border = BorderStroke(1.dp, HomeGold.copy(alpha = .22f))
             ) {
@@ -116,7 +116,7 @@ internal fun NacarHomeScreen(
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.weight(1f)) {
                         item {
                             Surface(
-                                color = Color(0xFF2B1B3B), shape = RoundedCornerShape(22.dp),
+                                color = Color(0xFF454B4F), shape = RoundedCornerShape(22.dp),
                                 border = BorderStroke(1.dp, HomeGold.copy(alpha = .7f))
                             ) {
                                 Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -188,17 +188,17 @@ internal fun NacarHomeScreen(
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("SOBRES DE NÁCAR", color = HomeGold, fontWeight = FontWeight.Black, fontSize = 21.sp, letterSpacing = 1.sp)
                         Text("Cada sobre contiene seis impresiones coleccionables. La rareza visual no modifica las estadísticas de combate.", color = HomeMuted, fontSize = 12.sp, lineHeight = 17.sp)
-                        Surface(color = Color(0xFF2B1B3B), shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, HomeGold.copy(alpha = .7f))) {
+                        Surface(color = Color(0xFF454B4F), shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, HomeGold.copy(alpha = .7f))) {
                             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                                 Box(Modifier.fillMaxWidth().height(245.dp), contentAlignment = Alignment.Center) {
                                     Box(Modifier.fillMaxWidth(.82f).height(205.dp).background(Brush.radialGradient(listOf(Color(0xFF9C62C8).copy(alpha = .65f), Color.Transparent)), RoundedCornerShape(30.dp)))
                                     val packTilt by animateFloatAsState(targetValue = 0f, animationSpec = tween(650), label = "packTilt")
                                     Box(
                                         Modifier.width(148.dp).height(205.dp).graphicsLayer { rotationZ = packTilt; shadowElevation = 24.dp.toPx() }
-                                            .background(Brush.linearGradient(listOf(Color(0xFF9D6BCE), Color(0xFF29163D), Color(0xFF090711))), RoundedCornerShape(18.dp))
+                                            .background(Brush.linearGradient(listOf(Color(0xFF9AA4A5), Color(0xFF34393D), Color(0xFF202326))), RoundedCornerShape(18.dp))
                                             .padding(3.dp)
                                     ) {
-                                        Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF43245F), Color(0xFF100A19))), RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) {
+                                        Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF454B4F), Color(0xFF202326))), RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) {
                                             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                                 Text("✦", color = HomeGold, fontSize = 32.sp)
                                                 Text("NÁCAR", color = HomeGold, fontWeight = FontWeight.Black, fontSize = 25.sp, letterSpacing = 4.sp)
@@ -290,7 +290,7 @@ internal fun NacarHomeScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Column(
-                    Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF38234D), Color(0xFF120C1C))), RoundedCornerShape(26.dp))
+                    Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF454B4F), Color(0xFF202326))), RoundedCornerShape(26.dp))
                         .padding(18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(13.dp)
@@ -305,13 +305,13 @@ internal fun NacarHomeScreen(
                             rotationY = flip
                             cameraDistance = 18f * density
                         }.background(
-                            if (!revealed) Brush.linearGradient(listOf(Color(0xFF8C5BB5), Color(0xFF1A1026), Color(0xFF5B3A78)))
-                            else Brush.linearGradient(listOf(rarityColor.copy(alpha = .95f), Color(0xFF20142D), Color(0xFF100A19))),
+                            if (!revealed) Brush.linearGradient(listOf(Color(0xFF9AA4A5), Color(0xFF34393D), Color(0xFF77838A)))
+                            else Brush.linearGradient(listOf(rarityColor.copy(alpha = .95f), Color(0xFF20142D), Color(0xFF202326))),
                             RoundedCornerShape(22.dp)
                         ).padding(5.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Surface(Modifier.fillMaxSize(), color = Color(0xFF160F20), shape = RoundedCornerShape(18.dp), border = BorderStroke(2.dp, if (revealed) rarityColor else HomeGold)) {
+                        Surface(Modifier.fillMaxSize(), color = Color(0xFF34393D), shape = RoundedCornerShape(18.dp), border = BorderStroke(2.dp, if (revealed) rarityColor else HomeGold)) {
                             if (!revealed) {
                                 Column(Modifier.fillMaxSize().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                     Text("✦", color = HomeGold, fontSize = 62.sp)
@@ -323,7 +323,7 @@ internal fun NacarHomeScreen(
                             } else {
                                 Column(Modifier.fillMaxSize().padding(15.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(9.dp)) {
                                     Text(currentCard?.kind?.name?.replace('_', ' ') ?: "CARTA", color = HomeMuted, fontSize = 9.sp, letterSpacing = 1.5.sp)
-                                    Box(Modifier.fillMaxWidth().weight(1f).background(Brush.radialGradient(listOf(rarityColor.copy(alpha = .35f), Color(0xFF261A34))), RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
+                                    Box(Modifier.fillMaxWidth().weight(1f).background(Brush.radialGradient(listOf(rarityColor.copy(alpha = .35f), Color(0xFF454B4F))), RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                             Text("✦", color = rarityColor, fontSize = 58.sp)
                                             Text(currentCard?.name ?: "NÁCAR", color = HomeText, fontSize = 25.sp, fontWeight = FontWeight.Black, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
