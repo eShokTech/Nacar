@@ -15,6 +15,22 @@ android {
         versionName = providers.gradleProperty("nacarVersionName").orElse("0.1.0").get()
     }
 
+    signingConfigs {
+        create("nacarUpload") {
+            storeFile = rootProject.file("keystore/nacar-upload.jks")
+            storePassword = System.getenv("NACAR_STORE_PASSWORD")
+            keyAlias = System.getenv("NACAR_KEY_ALIAS")
+            keyPassword = System.getenv("NACAR_KEY_PASSWORD")
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("nacarUpload")
+            isMinifyEnabled = false
+        }
+    }
+
     buildFeatures {
         compose = true
     }
