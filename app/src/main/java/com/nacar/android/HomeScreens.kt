@@ -1,0 +1,296 @@
+package com.nacar.android
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.nacar.engine.CardCatalog
+import com.nacar.engine.CardDefinition
+import com.nacar.engine.CardKind
+
+private val HomeInk = Color(0xFF100A19)
+private val HomePanel = Color(0xFF21132F)
+private val HomeGold = Color(0xFFE8BD69)
+private val HomeText = Color(0xFFE9DFF2)
+private val HomeMuted = Color(0xFFB9A9C8)
+private val HomeViolet = Color(0xFF8052A5)
+
+private val homeLeaders = listOf(
+    "luk" to "Luk", "rok" to "Rok", "sektir" to "Sektir", "tuiq" to "Tuiq",
+    "bord" to "Bord", "kret" to "Kret", "trat" to "Trat", "glar-iv" to "Glar IV"
+)
+
+private val starterDeck = listOf(
+    "caballero", "tirador", "guardian", "hondero", "acolito",
+    "lobo-salvaje", "jabali-salvaje", "aguila-real", "rakkor",
+    "atrapasuenos", "bolsa-dimensiones", "caballero", "tirador",
+    "guardian", "lobo-salvaje", "jabali-salvaje", "aguila-real",
+    "acolito", "bolsa-dimensiones", "hondero"
+)
+
+@Composable
+internal fun NacarHomeScreen(
+    catalog: CardCatalog,
+    deckCardIds: List<String>,
+    onDeckChange: (List<String>) -> Unit,
+    onStart: (String, String, String, String, List<String>) -> Unit,
+    onUpdates: () -> Unit
+) {
+    var section by remember { mutableStateOf("inicio") }
+    var p1Name by remember { mutableStateOf("Jugador 1") }
+    var p2Name by remember { mutableStateOf("Jugador 2") }
+    var p1Leader by remember { mutableStateOf("luk") }
+    var p2Leader by remember { mutableStateOf("bord") }
+    var selectedCard by remember { mutableStateOf<CardDefinition?>(null) }
+    var search by remember { mutableStateOf("") }
+    var filter by remember { mutableStateOf("TODAS") }
+
+    val allCards = remember(catalog) { catalog.all().sortedWith(compareBy<CardDefinition> { it.kind.ordinal }.thenBy { it.name }) }
+    val filteredCards = allCards.filter { card ->
+        (search.isBlank() || card.name.contains(search, true) || card.description.contains(search, true) || (card.domain ?: "").contains(search, true)) &&
+            (filter == "TODAS" || card.kind.name.replace('_', ' ') == filter)
+    }
+    val counts = deckCardIds.groupingBy { it }.eachCount()
+
+    Box(
+        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF30203F), HomeInk, Color(0xFF08060D))))
+    ) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 12.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Column {
+                    Text("NÁCAR", color = HomeGold, fontSize = 31.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
+                    Text("EL MUNDO NO ESTÁ ESCRITO", color = HomeMuted, fontSize = 9.sp, letterSpacing = 2.sp)
+                }
+                Text("0.1.28", color = HomeGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(18.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
+                listOf("inicio" to "INICIO", "coleccion" to "COLECCIÓN", "mazo" to "MI MAZO").forEach { (id, label) ->
+                    val active = section == id
+                    Surface(
+                        modifier = Modifier.weight(1f).clickable { section = id },
+                        color = if (active) HomeGold else HomePanel,
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, if (active) HomeGold else HomeGold.copy(alpha = .22f))
+                    ) {
+                        Text(label, modifier = Modifier.padding(vertical = 12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            color = if (active) HomeInk else HomeText, fontWeight = FontWeight.Black, fontSize = 10.sp)
+                    }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+
+            when (section) {
+                "inicio" -> {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.weight(1f)) {
+                        item {
+                            Surface(
+                                color = Color(0xFF2B1B3B), shape = RoundedCornerShape(22.dp),
+                                border = BorderStroke(1.dp, HomeGold.copy(alpha = .7f))
+                            ) {
+                                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                                    Text("ELIGE TU DESTINO", color = HomeGold, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                                    Text("La realidad está en tus manos.", color = HomeText, fontSize = 23.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp)
+                                    Text("Prepara tus cartas, elige a tu Portador y entra al campo de batalla.", color = HomeMuted, fontSize = 13.sp, lineHeight = 19.sp)
+                                    Spacer(Modifier.height(4.dp))
+                                    Button(onClick = { section = "jugar" }, modifier = Modifier.fillMaxWidth().height(52.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = HomeGold, contentColor = HomeInk),
+                                        shape = RoundedCornerShape(14.dp)) {
+                                        Text("JUGAR PARTIDA", fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                                    }
+                                }
+                            }
+                        }
+                        item {
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                HomeStat("CARTAS", allCards.size.toString(), Modifier.weight(1f))
+                                HomeStat("EN TU MAZO", deckCardIds.size.toString(), Modifier.weight(1f))
+                                HomeStat("PORTADORES", homeLeaders.size.toString(), Modifier.weight(1f))
+                            }
+                        }
+                        item {
+                            HomeAction("COLECCIÓN", "Explora cartas, habilidades, dominios y estadísticas.", "Ver colección") { section = "coleccion" }
+                        }
+                        item {
+                            HomeAction("CONSTRUCTOR DE MAZOS", "Prepara la lista que llevarás a tu siguiente partida.", "Editar mazo") { section = "mazo" }
+                        }
+                        item {
+                            HomeAction("CENTRO DE ACTUALIZACIONES", "Consulta e instala nuevas versiones de NÁCAR.", "Buscar actualizaciones", onUpdates)
+                        }
+                        item {
+                            Text("PARTIDA LOCAL · DOS JUGADORES · UN DISPOSITIVO", color = HomeMuted, fontSize = 9.sp, letterSpacing = 1.sp)
+                        }
+                    }
+                }
+                "coleccion" -> {
+                    Column(Modifier.weight(1f)) {
+                        Text("ARCHIVO DE NÁCAR", color = HomeGold, fontWeight = FontWeight.Black, fontSize = 19.sp)
+                        Text("${allCards.size} cartas registradas en el catálogo", color = HomeMuted, fontSize = 12.sp)
+                        Spacer(Modifier.height(10.dp))
+                        OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(),
+                            placeholder = { Text("Buscar carta, dominio o habilidad") }, singleLine = true,
+                            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = HomeText, unfocusedTextColor = HomeText))
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            listOf("TODAS", "PORTADOR", "UNIDAD", "CRIATURA", "OBJETO").forEach { value ->
+                                FilterChip(selected = filter == value, onClick = { filter = value }, label = { Text(value, fontSize = 9.sp) })
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            items(filteredCards, key = { it.id }) { card ->
+                                CardRow(card, counts[card.id] ?: 0) { selectedCard = card }
+                            }
+                        }
+                    }
+                }
+                "mazo" -> {
+                    Column(Modifier.weight(1f)) {
+                        Text("CONSTRUCTOR DE MAZOS", color = HomeGold, fontWeight = FontWeight.Black, fontSize = 19.sp)
+                        Text("Mazo de prueba editable · ${deckCardIds.size} cartas", color = HomeMuted, fontSize = 12.sp)
+                        Spacer(Modifier.height(9.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = { onDeckChange(starterDeck) }, modifier = Modifier.weight(1f)) { Text("Restaurar base", fontSize = 11.sp) }
+                            OutlinedButton(onClick = { onDeckChange(emptyList()) }, modifier = Modifier.weight(1f)) { Text("Vaciar mazo", fontSize = 11.sp) }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            items(allCards.filter { it.kind != CardKind.PORTADOR }, key = { it.id }) { card ->
+                                val amount = counts[card.id] ?: 0
+                                DeckEditorRow(card, amount,
+                                    onAdd = { onDeckChange(deckCardIds + card.id) },
+                                    onRemove = { onDeckChange(deckCardIds.toMutableList().also { it.remove(card.id) }) })
+                            }
+                        }
+                    }
+                }
+                "jugar" -> {
+                    Column(Modifier.weight(1f).verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                        Text("PREPARAR PARTIDA", color = HomeGold, fontWeight = FontWeight.Black, fontSize = 20.sp)
+                        Text("Selecciona los dos Portadores. Ambos jugadores usarán tu mazo actual.", color = HomeMuted, fontSize = 12.sp)
+                        PlayerSetupPanel("JUGADOR 1", p1Name, { p1Name = it }, p1Leader, { p1Leader = it })
+                        PlayerSetupPanel("JUGADOR 2", p2Name, { p2Name = it }, p2Leader, { p2Leader = it })
+                        Surface(color = HomePanel, shape = RoundedCornerShape(14.dp)) {
+                            Row(Modifier.fillMaxWidth().padding(13.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("Cartas en el mazo", color = HomeText)
+                                Text(deckCardIds.size.toString(), color = HomeGold, fontWeight = FontWeight.Black)
+                            }
+                        }
+                        Button(onClick = { onStart(p1Name, p1Leader, p2Name, p2Leader, deckCardIds) },
+                            enabled = deckCardIds.isNotEmpty(), modifier = Modifier.fillMaxWidth().height(54.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = HomeGold, contentColor = HomeInk)) {
+                            Text("ENTRAR AL CAMPO", fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                        }
+                        Text("Las reglas y estadísticas provisionales se mantienen sin cambios.", color = HomeMuted, fontSize = 10.sp)
+                    }
+                }
+            }
+        }
+    }
+
+    if (selectedCard != null) {
+        val card = selectedCard!!
+        AlertDialog(onDismissRequest = { selectedCard = null },
+            containerColor = HomePanel,
+            title = { Text(card.name, color = HomeGold, fontWeight = FontWeight.Black) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("${card.kind.name.replace('_', ' ')} · ${card.domain ?: "Sin dominio"}", color = HomeMuted, fontSize = 11.sp)
+                    if (card.maxLife != null) Text("VIDA  ${card.maxLife}", color = HomeText, fontWeight = FontWeight.Bold)
+                    Text("ATQ ${card.stats.attack}    DEF ${card.stats.defense}    HAB ${card.stats.skill}    ENE ${card.stats.energy}", color = HomeGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(card.description.ifBlank { "Sin descripción registrada." }, color = HomeText, fontSize = 13.sp)
+                    Text("Habilidad: ${card.ability.name}", color = HomeMuted, fontSize = 10.sp)
+                }
+            },
+            confirmButton = { TextButton(onClick = { selectedCard = null }) { Text("CERRAR", color = HomeGold) } })
+    }
+}
+
+@Composable
+private fun HomeStat(label: String, value: String, modifier: Modifier = Modifier) {
+    Surface(modifier, color = HomePanel, shape = RoundedCornerShape(13.dp), border = BorderStroke(1.dp, HomeGold.copy(alpha = .2f))) {
+        Column(Modifier.padding(12.dp)) {
+            Text(value, color = HomeGold, fontSize = 22.sp, fontWeight = FontWeight.Black)
+            Text(label, color = HomeMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun HomeAction(title: String, description: String, action: String, onClick: () -> Unit) {
+    Surface(color = HomePanel, shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, HomeGold.copy(alpha = .22f))) {
+        Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, color = HomeGold, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                Text(description, color = HomeMuted, fontSize = 11.sp, lineHeight = 15.sp)
+            }
+            Text("›", color = HomeGold, fontSize = 28.sp)
+        }
+    }
+}
+
+@Composable
+private fun CardRow(card: CardDefinition, amount: Int, onClick: () -> Unit) {
+    Surface(color = HomePanel, shape = RoundedCornerShape(13.dp), border = BorderStroke(1.dp, HomeGold.copy(alpha = .18f))) {
+        Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(Modifier.size(43.dp), color = Brush.verticalGradient(listOf(HomeViolet, HomeInk)).let { HomeViolet }, shape = RoundedCornerShape(9.dp)) {
+                Box(contentAlignment = Alignment.Center) { Text(card.name.take(1).uppercase(), color = HomeGold, fontWeight = FontWeight.Black, fontSize = 20.sp) }
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(card.name, color = HomeText, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("${card.kind.name.replace('_', ' ')} · ${card.domain ?: "NÁCAR"}", color = HomeMuted, fontSize = 9.sp)
+                Text(if (card.kind == CardKind.OBJETO) card.description else "VIDA ${card.maxLife} · ATQ ${card.stats.attack} · DEF ${card.stats.defense}",
+                    color = HomeGold, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            if (amount > 0) Text("×$amount", color = HomeGold, fontWeight = FontWeight.Black)
+            Text("›", color = HomeMuted, fontSize = 22.sp)
+        }
+    }
+}
+
+@Composable
+private fun DeckEditorRow(card: CardDefinition, amount: Int, onAdd: () -> Unit, onRemove: () -> Unit) {
+    Surface(color = HomePanel, shape = RoundedCornerShape(12.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(card.name, color = HomeText, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text(card.kind.name.replace('_', ' '), color = HomeMuted, fontSize = 9.sp)
+            }
+            TextButton(onClick = onRemove, enabled = amount > 0) { Text("−", color = HomeGold, fontSize = 19.sp) }
+            Text(amount.toString(), color = HomeText, fontWeight = FontWeight.Black)
+            TextButton(onClick = onAdd) { Text("+", color = HomeGold, fontSize = 19.sp) }
+        }
+    }
+}
+
+@Composable
+private fun PlayerSetupPanel(title: String, name: String, onName: (String) -> Unit, leader: String, onLeader: (String) -> Unit) {
+    Surface(color = HomePanel, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, HomeGold.copy(alpha = .25f))) {
+        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, color = HomeGold, fontWeight = FontWeight.Black, fontSize = 10.sp, letterSpacing = 1.5.sp)
+            OutlinedTextField(value = name, onValueChange = onName, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Nombre del jugador") })
+            var expanded by remember { mutableStateOf(false) }
+            ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = !expanded }) {
+                OutlinedTextField(value = homeLeaders.first { it.first == leader }.second, onValueChange = {}, readOnly = true,
+                    modifier = Modifier.fillMaxWidth().menuAnchor(), label = { Text("Portador") }, trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) })
+                ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    homeLeaders.forEach { (id, label) -> DropdownMenuItem(text = { Text(label) }, onClick = { onLeader(id); expanded = false }) }
+                }
+            }
+        }
+    }
+}
