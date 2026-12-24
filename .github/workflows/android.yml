@@ -43,13 +43,45 @@ jobs:
         with:
           gradle-version: '9.6.0'
 
-      - name: Run engine tests, compile and lint Android
+      - name: Detect stable signing credentials
+        id: signing
+        env:
+          NACAR_KEYSTORE_BASE64: ${{ secrets.NACAR_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$NACAR_KEYSTORE_BASE64" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Stable release signing is not configured. Debug APK will be available, but in-game updates will remain disabled."
+          fi
+
+      - name: Prepare stable signing key
+        if: steps.signing.outputs.available == 'true'
+        env:
+          NACAR_KEYSTORE_BASE64: ${{ secrets.NACAR_KEYSTORE_BASE64 }}
+        run: |
+          mkdir -p keystore
+          printf '%s' "$NACAR_KEYSTORE_BASE64" | base64 --decode > keystore/nacar-upload.jks
+          test -s keystore/nacar-upload.jks
+
+      - name: Run engine tests, compile debug APK and lint
         run: |
           gradle --no-daemon --stacktrace \
             :engine:engineSpec \
             :app:assembleDebug \
-            :app:lintDebug \\
-            -PnacarVersionCode=${{ github.run_number }} \\
+            :app:lintDebug \
+            -PnacarVersionCode=${{ github.run_number }} \
+            -PnacarVersionName=0.1.${{ github.run_number }}
+
+      - name: Build signed update APK
+        if: steps.signing.outputs.available == 'true'
+        env:
+          NACAR_STORE_PASSWORD: ${{ secrets.NACAR_STORE_PASSWORD }}
+          NACAR_KEY_ALIAS: ${{ secrets.NACAR_KEY_ALIAS }}
+          NACAR_KEY_PASSWORD: ${{ secrets.NACAR_KEY_PASSWORD }}
+        run: |
+          gradle --no-daemon --stacktrace :app:assembleRelease \
+            -PnacarVersionCode=${{ github.run_number }} \
             -PnacarVersionName=0.1.${{ github.run_number }}
 
       - name: Upload installable debug APK
@@ -57,6 +89,15 @@ jobs:
         with:
           name: nacar-android-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload signed update APK
+        if: steps.signing.outputs.available == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: nacar-android-signed-update
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -69,8 +110,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: Publish Android prototype release
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+      - name: Publish signed Android prototype release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && steps.signing.outputs.available == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-prototype
@@ -79,14 +120,15 @@ jobs:
           prerelease: true
           overwrite_files: true
           fail_on_unmatched_files: true
-          files: app/build/outputs/apk/debug/app-debug.apk
+          files: app/build/outputs/apk/release/app-release.apk
           body: |
-            APK instalable del prototipo Android de NÁCAR TCG.
+            APK firmado de actualización del prototipo Android de NÁCAR TCG.
 
-            - Compilación: GitHub Actions
+            - Version: 0.1.${{ github.run_number }}
+            - VersionCode: ${{ github.run_number }}
             - Pruebas del motor: 22/22
             - Android Lint: aprobado
             - Min Android: API 26
             - Paquete: com.nacar.android
 
-            Es una compilación debug para pruebas. Las reglas y estadísticas siguen en balance de prototipo.
+            Las actualizaciones conservan los datos instalados y se confirman mediante el instalador oficial de Android.
