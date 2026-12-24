@@ -113,7 +113,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun NacarApp() {
     val catalog = remember { DefaultCards.catalog() }
-    val collectionStorage = remember { CollectionStorage(LocalContext.current) }
+    val context = LocalContext.current
+    val collectionStorage = remember(context) { CollectionStorage(context) }
     var collectionState by remember { mutableStateOf(collectionStorage.load()) }
     var engine by remember { mutableStateOf<GameEngine?>(null) }
     var viewerId by remember { mutableStateOf("p1") }
