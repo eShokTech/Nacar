@@ -70,8 +70,8 @@ jobs:
             :engine:engineSpec \
             :app:assembleDebug \
             :app:lintDebug \
-            -PnacarVersionCode=28 \
-            -PnacarVersionName=0.1.28
+            -PnacarVersionCode=29 \
+            -PnacarVersionName=0.1.29
 
       - name: Build signed update APK
         if: steps.signing.outputs.available == 'true'
@@ -81,8 +81,8 @@ jobs:
           NACAR_KEY_PASSWORD: ${{ secrets.NACAR_KEY_PASSWORD }}
         run: |
           gradle --no-daemon --stacktrace :app:assembleRelease \
-            -PnacarVersionCode=28 \
-            -PnacarVersionName=0.1.28
+            -PnacarVersionCode=29 \
+            -PnacarVersionName=0.1.29
 
       - name: Upload installable debug APK
         uses: actions/upload-artifact@v7
@@ -122,11 +122,11 @@ jobs:
           fail_on_unmatched_files: true
           files: app/build/outputs/apk/release/app-release.apk
           body: |
-            APK firmado de actualización de NÁCAR TCG · versión 0.1.28.
+            APK firmado de actualización de NÁCAR TCG · versión 0.1.29.
 
-            - Version: 0.1.28
-            - VersionCode: 28
-            - Pruebas del motor: 22/22
+            - Version: 0.1.29
+            - VersionCode: 29
+            - Pruebas del motor: 29/29
             - Android Lint: aprobado
             - Min Android: API 26
             - Paquete: com.nacar.android
