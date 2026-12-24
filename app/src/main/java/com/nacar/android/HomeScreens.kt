@@ -486,6 +486,28 @@ internal fun NacarHomeScreen(
                                 }
                             }
                         }
+                        if (!revealed && (packStage == "OPENING" || packStage == "READY")) {
+                            Box(
+                                Modifier.align(Alignment.TopCenter).fillMaxWidth(.92f).height(74.dp)
+                                    .graphicsLayer {
+                                        rotationX = -tearMotion * 112f
+                                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(.5f, 1f)
+                                        translationY = -tearMotion * 34f
+                                        cameraDistance = 22f * density
+                                    }
+                                    .background(Brush.verticalGradient(listOf(Color(0xFFC8B28D), Color(0xFF80694B))), RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+                            )
+                            Box(
+                                Modifier.align(Alignment.BottomCenter).fillMaxWidth(.92f).height(54.dp)
+                                    .graphicsLayer {
+                                        rotationX = tearMotion * 70f
+                                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(.5f, 0f)
+                                        translationY = tearMotion * 24f
+                                        cameraDistance = 22f * density
+                                    }
+                                    .background(Brush.verticalGradient(listOf(Color(0xFF454B4F), Color(0xFF202326))), RoundedCornerShape(bottomStart = 14.dp, bottomEnd = 14.dp))
+                            )
+                        }
                     }
                     Text(if (!revealed) "Tu sobre contiene seis impresiones." else "Una nueva impresión se ha añadido a tu colección.", color = HomeMuted, fontSize = 11.sp)
                     Button(
