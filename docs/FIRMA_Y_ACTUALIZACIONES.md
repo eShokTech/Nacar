@@ -4,6 +4,8 @@ El centro de actualizaciones consulta la Release `android-prototype` del reposit
 
 Android exige que una actualización de una aplicación instalada tenga el mismo certificado de firma. Por eso **no se debe usar el debug keystore efímero de GitHub Actions para las Releases**: cada runner puede generar una clave distinta y Android rechazaría la actualización.
 
+> Nota: los valores de los GitHub Secrets son privados y no pueden leerse desde la API. La comprobación se realiza dentro de GitHub Actions: si el secreto `NACAR_KEYSTORE_BASE64` está disponible, el paso de detección habilita la preparación de la llave y la compilación firmada.
+
 ## Configuración única en GitHub
 
 Crear una clave de carga privada una sola vez en un equipo seguro:
