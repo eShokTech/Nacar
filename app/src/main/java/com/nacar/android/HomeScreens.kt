@@ -409,6 +409,8 @@ internal fun NacarHomeScreen(
                 else -> HomeGold
             }
             val flip by animateFloatAsState(if (revealed) 0f else 90f, tween(520), label = "cardFlip")
+            val cutMotion by animateFloatAsState(if (packStage == "CUTTING" || packStage == "OPENING" || packStage == "READY") 1f else 0f, tween(780), label = "cutMotion")
+            val tearMotion by animateFloatAsState(if (packStage == "OPENING" || packStage == "READY") 1f else 0f, tween(900), label = "tearMotion")
             Box(
                 Modifier.fillMaxSize().background(Color(0xF20A0711)).padding(14.dp),
                 contentAlignment = Alignment.Center
@@ -421,12 +423,15 @@ internal fun NacarHomeScreen(
                 ) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("NÁCAR · APERTURA", color = HomeGold, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
-                        TextButton(onClick = { openedPack = emptyList(); revealIndex = -1 }) { Text("CERRAR", color = HomeMuted) }
+                        TextButton(onClick = { openedPack = emptyList(); revealIndex = -1; packStage = "SEALED" }) { Text("CERRAR", color = HomeMuted) }
                     }
                     Text(if (!revealed) "EL SOBRE ESTÁ SELLADO" else "CARTA ${revealIndex + 1} DE ${openedPack.size}", color = HomeText, fontSize = 19.sp, fontWeight = FontWeight.Black)
                     Box(
                         Modifier.fillMaxWidth().height(390.dp).graphicsLayer {
                             rotationY = flip
+                            rotationZ = if (!revealed) -2f + tearMotion * 5f else 0f
+                            translationY = if (!revealed) tearMotion * 26f else 0f
+                            scaleX = if (!revealed) 1f - tearMotion * .08f else 1f
                             cameraDistance = 18f * density
                         }.background(
                             if (!revealed) Brush.linearGradient(listOf(Color(0xFF9AA4A5), Color(0xFF34393D), Color(0xFF77838A)))
@@ -440,7 +445,11 @@ internal fun NacarHomeScreen(
                                 Column(Modifier.fillMaxSize().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                     Text("✦", color = HomeGold, fontSize = 62.sp)
                                     Text("NÁCAR", color = HomeGold, fontSize = 34.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
-                                    Text("ROMPE EL SELLO", color = HomeText, fontSize = 11.sp, letterSpacing = 2.sp)
+                                    Text(if (packStage == "SEALED") "SELLO DE SEGURIDAD" else if (packStage == "CUTTING") "CORTE EN PROGRESO" else "ENVOLTURA ABIERTA", color = HomeText, fontSize = 11.sp, letterSpacing = 2.sp)
+                                    Box(Modifier.fillMaxWidth(.76f).height(3.dp).background(HomeMuted.copy(alpha = .25f), RoundedCornerShape(5.dp))) {
+                                        Box(Modifier.fillMaxWidth(cutMotion).fillMaxHeight().background(HomeGold, RoundedCornerShape(5.dp)))
+                                    }
+                                    if (packStage == "CUTTING") Text("✂", color = HomeGold, fontSize = 34.sp)
                                     Spacer(Modifier.height(18.dp))
                                     Text("6 CARTAS · 6 DESTINOS", color = HomeMuted, fontSize = 9.sp)
                                 }
