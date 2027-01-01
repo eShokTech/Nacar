@@ -1,6 +1,10 @@
 package com.nacar.android
 
 import android.os.Bundle
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.Image
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.ui.platform.LocalContext
@@ -350,466 +354,245 @@ private fun MatchScreen(
         )
     }
 
-    Column(
+    val myBag = me.objects.firstOrNull { it.card.definitionId == "bolsa-dimensiones" }
+    val rivalBag = rival.objects.firstOrNull { it.card.definitionId == "bolsa-dimensiones" && it.storedCard != null }
+    var zoomedId by remember { mutableStateOf<String?>(null) }
+    val focusedCard = selectedHand ?: selectedUnit ?: selectedEnemy ?: selectedObject?.card
+
+    fun toggleUnit(card: CardProjection) {
+        selectedUnitId = if (selectedUnitId == card.instanceId) null else card.instanceId
+        // Un objeto en mano se conserva seleccionado para poder elegir su portador.
+        if (selectedDefinition?.kind != CardKind.OBJETO) selectedHandId = null
+        selectedObjectId = null
+        selectedEnemyId = null
+        selectedSecondEnemyId = null
+    }
+
+    fun toggleEnemy(card: CardProjection) {
+        when {
+            selectedEnemyId == card.instanceId -> {
+                selectedEnemyId = null
+                selectedSecondEnemyId = null
+            }
+            selectedSecondEnemyId == card.instanceId -> selectedSecondEnemyId = null
+            selectedEnemyId != null && selectedUnitDefinition?.ability == AbilityId.HONDERO_SUPPORT_SHOT ->
+                selectedSecondEnemyId = card.instanceId
+            else -> selectedEnemyId = card.instanceId
+        }
+    }
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Plum, Ink, Color(0xFF08060D))))
+            .background(Brush.verticalGradient(listOf(Color(0xFF1A0E2E), Color(0xFF3A1F63), Color(0xFF0D0718))))
             .safeDrawingPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column {
-                Text("NÁCAR", color = Gold, fontWeight = FontWeight.Black, fontSize = 28.sp, letterSpacing = 3.sp)
-                Text("T C G  ·  PARTIDA LOCAL", color = SoftText, fontSize = 9.sp, letterSpacing = 2.sp)
-            }
-            Column(horizontalAlignment = Alignment.End) {
-                TextButton(onClick = onOpenUpdates) {
-                    Text("ACTUALIZAR", color = Gold, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                }
-                Text("TURNO ${view.turn}", color = Gold, fontWeight = FontWeight.Bold)
-                Text("Juega: ${activePlayer.name}", color = Parchment, fontSize = 12.sp)
-            }
-        }
+        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            // El tablero se diseñó sobre 390 x 844 y se escala a cada teléfono.
+            val unit = minOf(maxWidth.value / 390f, maxHeight.value / 844f)
+            val small = (80 * unit).dp
+            val big = (112 * unit).dp
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            LifePanel(rival.name, rival.units.firstOrNull { it.isLeader }, rival.deckCount, rival.handCount, Modifier.weight(1f), opponent = true)
-            LifePanel(me.name, me.units.firstOrNull { it.isLeader }, me.deckCount, me.handCount, Modifier.weight(1f), opponent = false)
-        }
-
-        if (!isMyTurn) {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF3B2A4B)),
-                border = BorderStroke(1.dp, Gold.copy(alpha = 0.65f))
+            Column(
+                modifier = Modifier.width((390 * unit).dp).padding(horizontal = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy((4 * unit).dp)
             ) {
-                Column(Modifier.padding(12.dp)) {
-                    Text("Turno del rival", color = Gold, fontWeight = FontWeight.Bold)
-                    Text("Estás viendo tu campo para resolver una recuperación de la Bolsa. No puedes realizar otras acciones.", color = SoftText, fontSize = 12.sp)
+                Row(
+                    modifier = Modifier.fillMaxWidth().height((20 * unit).dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("${rival.name} · Mano ${rival.handCount}", color = Parchment, fontSize = 11.sp, maxLines = 1)
+                    Text("Actualizar", color = Gold, fontSize = 11.sp, modifier = Modifier.clickable(onClick = onOpenUpdates))
+                    Text("Salir", color = Gold, fontSize = 11.sp, modifier = Modifier.clickable(onClick = onExit))
                 }
-            }
-        }
 
-        SectionTitle("CAMPO DE ${rival.name.uppercase()}")
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(rival.units, key = { it.instanceId }) { card ->
-                CardTile(
-                    card = card,
-                    definition = card.definitionId?.let { catalog[it] },
-                    selected = selectedEnemyId == card.instanceId || selectedSecondEnemyId == card.instanceId,
-                    onClick = {
-                        if (selectedEnemyId == null || selectedEnemyId == card.instanceId) {
-                            selectedEnemyId = card.instanceId
-                            selectedSecondEnemyId = null
-                        } else if (selectedEnemyId != card.instanceId) {
-                            selectedSecondEnemyId = card.instanceId
-                        }
+                BenchRow(rival.units.filter { !it.isLeader }, rival.objects.map { it.card }, small,
+                    selectedIds = setOfNotNull(selectedEnemyId, selectedSecondEnemyId), highlight = Red,
+                    onClick = ::toggleEnemy, onZoom = { zoomedId = it })
+
+                LeaderRow(rival, small, big, highlight = Red,
+                    selectedIds = setOfNotNull(selectedEnemyId, selectedSecondEnemyId),
+                    onClick = ::toggleEnemy, onZoom = { zoomedId = it })
+
+                // Zona central: turno, cartas de campo (objetos sin portador) y fin de turno.
+                Row(
+                    modifier = Modifier.fillMaxWidth().height((48 * unit).dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Turno ${view.turn} · ${activePlayer.name}", color = Parchment, fontSize = 11.sp, maxLines = 1)
+                        Text(view.events.lastOrNull()?.message ?: "", color = SoftText.copy(alpha = 0.7f), fontSize = 9.sp, maxLines = 2, lineHeight = 11.sp)
                     }
-                )
-            }
-        }
-
-        SectionTitle("TU CAMPO · ${me.name.uppercase()}")
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(me.units, key = { it.instanceId }) { card ->
-                CardTile(
-                    card = card,
-                    definition = card.definitionId?.let { catalog[it] },
-                    selected = selectedUnitId == card.instanceId,
-                    onClick = {
-                        selectedUnitId = if (selectedUnitId == card.instanceId) null else card.instanceId
-                        selectedEnemyId = null
-                        selectedSecondEnemyId = null
-                    }
-                )
-            }
-        }
-
-        SectionTitle("OBJETOS EN JUEGO")
-        if (view.players.none { it.objects.isNotEmpty() }) {
-            Text("No hay objetos equipados ni activos.", color = SoftText.copy(alpha = 0.65f), fontSize = 12.sp)
-        } else {
-            view.players.forEach { owner ->
-                owner.objects.forEach { obj ->
-                    val name = obj.card.name ?: "Objeto"
-                    val storedCard = obj.storedCard
                     Row(
-                        modifier = Modifier.fillMaxWidth()
-                            .background(Color(0xFF1C1426), RoundedCornerShape(12.dp))
-                            .padding(10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        modifier = Modifier.padding(horizontal = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Column(Modifier.weight(1f)) {
-                            Text("$name · ${owner.name}", color = Gold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                            Text(
-                                when {
-                                    storedCard == null && obj.card.definitionId == "bolsa-dimensiones" -> "Sin carta almacenada"
-                                    storedCard != null && storedCard.isFaceDown -> "Carta almacenada boca abajo"
-                                    storedCard != null -> "Almacenada: ${storedCard.name}"
-                                    obj.card.equippedToId != null -> "Equipado a una unidad"
-                                    else -> "Objeto activo"
-                                },
-                                color = SoftText,
-                                fontSize = 11.sp
-                            )
+                        val fieldCards = view.players.flatMap { it.objects }.filter { it.card.equippedToId == null }
+                        if (fieldCards.isEmpty()) {
+                            Text("Campo", color = SoftText.copy(alpha = 0.5f), fontSize = 10.sp)
                         }
-                        if (obj.card.definitionId == "bolsa-dimensiones" && storedCard != null) {
-                            if (owner.id == viewerId) {
-                                Button(onClick = {
-                                    val ok = onAction {
-                                        engine.retrieveDimensionBag(obj.card.instanceId, requestingPlayerId = viewerId)
+                        fieldCards.forEach { obj ->
+                            GameCard(obj.card, (30 * unit).dp,
+                                selected = selectedObjectId == obj.card.instanceId,
+                                onClick = {
+                                    if (obj.card.ownerId == viewerId) {
+                                        selectedObjectId = obj.card.instanceId
+                                        selectedHandId = null
+                                        selectedUnitId = null
+                                    } else {
+                                        zoomedId = obj.card.definitionId
                                     }
-                                    if (ok && !isMyTurn) onViewerChange(view.activePlayerId)
-                                }) { Text("Recuperar") }
+                                },
+                                onZoom = { zoomedId = obj.card.definitionId })
+                        }
+                    }
+                    Button(
+                        enabled = isMyTurn,
+                        onClick = {
+                            val ok = onAction { engine.endTurn() }
+                            if (ok) {
+                                clearSelection()
+                                onViewerChange(engine.activePlayerId)
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink)
+                    ) { Text("Fin de turno", fontSize = 11.sp, fontWeight = FontWeight.Black) }
+                }
+
+                LeaderRow(me, small, big, highlight = Gold,
+                    selectedIds = setOfNotNull(selectedUnitId),
+                    onClick = ::toggleUnit, onZoom = { zoomedId = it })
+
+                BenchRow(me.units.filter { !it.isLeader }, me.objects.map { it.card }, small,
+                    selectedIds = setOfNotNull(selectedUnitId), highlight = Gold,
+                    onClick = ::toggleUnit, onZoom = { zoomedId = it })
+
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth().height(small * 1.5f),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(me.hand, key = { it.instanceId }) { card ->
+                        GameCard(card, small,
+                            selected = selectedHandId == card.instanceId,
+                            onClick = {
+                                selectedHandId = if (selectedHandId == card.instanceId) null else card.instanceId
+                                selectedObjectId = null
+                            },
+                            onZoom = { zoomedId = card.definitionId })
+                    }
+                }
+
+                // Acciones disponibles según lo que esté seleccionado.
+                Row(
+                    modifier = Modifier.fillMaxWidth().height((52 * unit).dp).horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (errorMessage != null) Text(errorMessage, color = Red, fontSize = 11.sp)
+                    focusedCard?.definitionId?.let { id -> ActionButton("Ver carta") { zoomedId = id } }
+
+                    if (isMyTurn) {
+                        if (selectedHand != null && selectedDefinition != null) {
+                            if (selectedDefinition.kind == CardKind.OBJETO) {
+                                val needsCarrier = selectedDefinition.ability in setOf(
+                                    AbilityId.DREAMCATCHER_IMMUNITY,
+                                    AbilityId.CHRONORELOJ_PENDING_CHOICE,
+                                    AbilityId.MIRROR_CUBE_PENDING_TEXT
+                                )
+                                if (needsCarrier && selectedUnit == null) {
+                                    Text("Toca a quién equiparlo", color = Gold, fontSize = 11.sp)
+                                } else {
+                                    ActionButton(if (needsCarrier) "Equipar" else "Jugar objeto") {
+                                        runAction { engine.playObject(selectedHand.instanceId, if (needsCarrier) selectedUnitId else null) }
+                                    }
+                                }
                             } else {
-                                OutlinedButton(onClick = { onViewerChange(owner.id) }) {
-                                    Text("Pasar a dueño")
+                                ActionButton("Jugar unidad") {
+                                    val entry = if (selectedDefinition.ability == AbilityId.GLAR_CONQUEROR_MIND) EntryChoice.DRAW_TWO else null
+                                    runAction { engine.playUnit(selectedHand.instanceId, entryChoice = entry) }
                                 }
                             }
                         }
-                    }
-                }
-            }
-        }
 
-        SectionTitle("TU MANO · ${me.handCount} CARTAS")
-        if (me.hand.isEmpty()) {
-            Text("No tienes cartas en la mano.", color = SoftText.copy(alpha = 0.65f), fontSize = 12.sp)
-        } else {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(me.hand, key = { it.instanceId }) { card ->
-                    CardTile(
-                        card = card,
-                        definition = card.definitionId?.let { catalog[it] },
-                        selected = selectedHandId == card.instanceId,
-                        inHand = true,
-                        onClick = {
-                            selectedHandId = if (selectedHandId == card.instanceId) null else card.instanceId
-                            selectedObjectId = null
-                        }
-                    )
-                }
-            }
-        }
-
-        if (isMyTurn) {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF2B1C3C)),
-                border = BorderStroke(1.dp, Gold.copy(alpha = 0.65f))
-            ) {
-                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("ACCIONES", color = Gold, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                    if (selectedHand != null && selectedDefinition != null) {
-                        Text("Seleccionada: ${selectedDefinition.name}", color = Parchment, fontWeight = FontWeight.SemiBold)
-                        if (selectedDefinition.kind == CardKind.OBJETO) {
-                            Button(
-                                onClick = {
-                                    val needsCarrier = selectedDefinition.ability in setOf(
-                                        AbilityId.DREAMCATCHER_IMMUNITY,
-                                        AbilityId.CHRONORELOJ_PENDING_CHOICE,
-                                        AbilityId.MIRROR_CUBE_PENDING_TEXT
-                                    )
-                                    runAction { engine.playObject(selectedHand.instanceId, if (needsCarrier) selectedUnitId else null) }
-                                },
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(if (selectedDefinition.ability == AbilityId.DREAMCATCHER_IMMUNITY && selectedUnitId == null) "Equipar (elige portador)" else "Jugar objeto")
+                        // Al elegir un objeto para equipar se conserva la carta de la mano seleccionada.
+                        if (selectedUnit != null && selectedHand == null) {
+                            if (selectedUnitDefinition?.ability == AbilityId.SEKTIR_MIRRORED_ILLUSION) {
+                                ActionButton("Crear Ilusión") { sektirDialogId = selectedUnit.instanceId }
                             }
-                        } else {
-                            Button(
-                                onClick = {
-                                    val entry = if (selectedDefinition.ability == AbilityId.GLAR_CONQUEROR_MIND) EntryChoice.DRAW_TWO else null
-                                    runAction { engine.playUnit(selectedHand.instanceId, entryChoice = entry) }
-                                },
-                                modifier = Modifier.fillMaxWidth()
-                            ) { Text("Jugar unidad") }
-                        }
-                    }
-
-                    if (selectedUnit != null && selectedUnitDefinition != null) {
-                        Text("Unidad seleccionada: ${selectedUnitDefinition.name}", color = Parchment, fontWeight = FontWeight.SemiBold)
-                        if (selectedUnitDefinition.ability == AbilityId.SEKTIR_MIRRORED_ILLUSION) {
-                            OutlinedButton(onClick = { sektirDialogId = selectedUnit.instanceId }, modifier = Modifier.fillMaxWidth()) {
-                                Text("Crear Ilusión con Sektir")
-                            }
-                        }
-                        val eagleState = view.events.lastOrNull { it.sourceId == selectedUnit.instanceId && it.type in setOf("eagle_sight_ready", "eagle_sight") }?.type
-                        val eagleReady = eagleState == "eagle_sight_ready"
-                        if (selectedUnitDefinition.ability == AbilityId.EAGLE_FATE_SIGHT && eagleReady) {
-                            OutlinedButton(
-                                onClick = {
+                            val eagleReady = view.events.lastOrNull {
+                                it.sourceId == selectedUnit.instanceId && it.type in setOf("eagle_sight_ready", "eagle_sight")
+                            }?.type == "eagle_sight_ready"
+                            if (selectedUnitDefinition?.ability == AbilityId.EAGLE_FATE_SIGHT && eagleReady) {
+                                ActionButton("Vista del Destino") {
                                     var topId: String? = null
                                     onAction { topId = engine.lookAtEagleTopCard(selectedUnit.instanceId) }
                                     eagleDialog = selectedUnit.instanceId to topId
-                                },
-                                modifier = Modifier.fillMaxWidth()
-                            ) { Text("Activar Vista del Destino") }
+                                }
+                            }
+                            if (selectedEnemy != null) {
+                                ActionButton("Atacar a ${selectedEnemy.name}") {
+                                    runAction {
+                                        engine.attack(
+                                            selectedUnit.instanceId,
+                                            selectedEnemy.instanceId,
+                                            additionalTargetId = if (selectedUnitDefinition?.ability == AbilityId.HONDERO_SUPPORT_SHOT) selectedSecondEnemyId else null
+                                        )
+                                    }
+                                }
+                                if (selectedUnitDefinition?.ability == AbilityId.RAKKOR_FEROCIOUS_CHARGE &&
+                                    view.events.any { it.type == "rakkor_followup" && it.sourceId == selectedUnit.instanceId }
+                                ) {
+                                    ActionButton("Segundo ataque") {
+                                        runAction { engine.resolveRakkorSecondAttack(selectedUnit.instanceId, selectedEnemy.instanceId) }
+                                    }
+                                }
+                            }
+                        }
+
+                        if (myBag != null && !myBag.used && myBag.storedCard == null) {
+                            ActionButton("Usar Bolsa") { bagDialogId = myBag.card.instanceId }
                         }
                     }
 
-                    val selectedBag = selectedObject
-                        ?: me.objects.firstOrNull { it.card.instanceId == selectedObjectId }
-                    if (selectedBag?.card?.definitionId == "bolsa-dimensiones" && !selectedBag.used && selectedBag.storedCard == null) {
-                        Button(onClick = { bagDialogId = selectedBag.card.instanceId }, modifier = Modifier.fillMaxWidth()) {
-                            Text("Activar Bolsa de Dimensiones")
-                        }
-                    }
-                    if (selectedObjectId == null) {
-                        me.objects.firstOrNull { it.card.definitionId == "bolsa-dimensiones" && !it.used }?.let { bag ->
-                            OutlinedButton(onClick = { selectedObjectId = bag.card.instanceId }, modifier = Modifier.fillMaxWidth()) {
-                                Text("Seleccionar Bolsa de Dimensiones")
+                    if (myBag?.storedCard != null) {
+                        ActionButton("Recuperar de la Bolsa") {
+                            val ok = onAction { engine.retrieveDimensionBag(myBag.card.instanceId, requestingPlayerId = viewerId) }
+                            if (ok) {
+                                clearSelection()
+                                if (!isMyTurn) onViewerChange(view.activePlayerId)
                             }
                         }
                     }
-
-                    if (selectedUnit != null && selectedEnemy != null) {
-                        Button(
-                            onClick = {
-                                runAction {
-                                    engine.attack(
-                                        selectedUnit.instanceId,
-                                        selectedEnemy.instanceId,
-                                        additionalTargetId = if (selectedUnitDefinition?.ability == AbilityId.HONDERO_SUPPORT_SHOT) selectedSecondEnemyId else null
-                                    )
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Text("Atacar a ${selectedEnemy.name}") }
+                    if (isMyTurn && rivalBag != null) {
+                        ActionButton("Bolsa de ${rival.name}") {
+                            clearSelection()
+                            onViewerChange(rival.id)
+                        }
                     }
-
-                    val rakkorFollowUp = selectedUnit != null && selectedUnitDefinition?.ability == AbilityId.RAKKOR_FEROCIOUS_CHARGE &&
-                        view.events.any { it.type == "rakkor_followup" && it.sourceId == selectedUnit.instanceId }
-                    if (rakkorFollowUp && selectedEnemy != null) {
-                        OutlinedButton(
-                            onClick = { runAction { engine.resolveRakkorSecondAttack(selectedUnit!!.instanceId, selectedEnemy.instanceId) } },
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Text("Segundo ataque de Rakkor") }
-                    }
-
-                    if (selectedUnit != null && selectedEnemy != null && selectedUnitDefinition?.ability == AbilityId.HONDERO_SUPPORT_SHOT && selectedSecondEnemyId != null) {
-                        Text("Hondero apuntará también a la segunda unidad seleccionada.", color = Gold, fontSize = 11.sp)
+                    if (!isMyTurn) {
+                        ActionButton("Volver al jugador activo") {
+                            clearSelection()
+                            onViewerChange(view.activePlayerId)
+                        }
                     }
                 }
             }
         }
 
-        if (!isMyTurn) {
-            val myStoredBag = me.objects.firstOrNull { it.card.definitionId == "bolsa-dimensiones" && it.storedCard != null }
-            if (myStoredBag != null) {
-                Button(
-                    onClick = {
-                        val ok = onAction { engine.retrieveDimensionBag(myStoredBag.card.instanceId, requestingPlayerId = viewerId) }
-                        if (ok) onViewerChange(view.activePlayerId)
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Recuperar mi carta ahora") }
-            } else {
-                OutlinedButton(onClick = { onViewerChange(view.activePlayerId) }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Volver al jugador activo")
-                }
-            }
-        } else {
-            Button(
-                onClick = {
-                    val ok = onAction { engine.endTurn() }
-                    if (ok) onViewerChange(engine.activePlayerId)
-                },
-                modifier = Modifier.fillMaxWidth().height(50.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink)
+        zoomedId?.let { id ->
+            Box(
+                modifier = Modifier.fillMaxSize().background(Color(0xEB080410)).clickable { zoomedId = null }.padding(16.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Text("TERMINAR TURNO", fontWeight = FontWeight.Black, letterSpacing = 1.sp)
-            }
-        }
-
-        if (errorMessage != null) {
-            Text(errorMessage, color = Red, fontSize = 12.sp)
-        }
-
-        val recentEvents = view.events.takeLast(4).reversed()
-        if (recentEvents.isNotEmpty()) {
-            SectionTitle("ÚLTIMOS SUCESOS")
-            recentEvents.forEach { event ->
-                Text("• ${event.message}", color = SoftText.copy(alpha = 0.8f), fontSize = 11.sp, lineHeight = 15.sp)
-            }
-        }
-
-        OutlinedButton(onClick = onExit, modifier = Modifier.fillMaxWidth()) {
-            Text("Salir de la partida")
-        }
-        Spacer(Modifier.height(8.dp))
-    }
-}
-
-@Composable
-private fun LifePanel(
-    playerName: String,
-    leader: CardProjection?,
-    deckCount: Int,
-    handCount: Int,
-    modifier: Modifier = Modifier,
-    opponent: Boolean
-) {
-    Card(
-        modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1027)),
-        border = BorderStroke(1.dp, if (opponent) Red.copy(alpha = 0.45f) else Gold.copy(alpha = 0.6f))
-    ) {
-        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(playerName, color = Parchment, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text((leader?.currentLife ?: 0).toString(), color = if (opponent) Red else Green, fontSize = 28.sp, fontWeight = FontWeight.Black)
-                Text(" ♥", color = Red, fontSize = 18.sp)
-            }
-            Text("Mazo $deckCount  ·  Mano $handCount", color = SoftText.copy(alpha = 0.72f), fontSize = 10.sp)
-        }
-    }
-}
-
-@Composable
-private fun SectionTitle(text: String) {
-    Text(text, color = Gold, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.6.sp)
-}
-
-@Composable
-private fun CardTile(
-    card: CardProjection,
-    definition: CardDefinition?,
-    selected: Boolean,
-    inHand: Boolean = false,
-    onClick: () -> Unit
-) {
-    val isObject = card.kind == CardKind.OBJETO
-    val cardName = card.name ?: "Carta oculta"
-    val stats = card.stats
-    val accent = when {
-        card.isIllusion -> Color(0xFF88D5E8)
-        isObject -> Color(0xFF8DCEDB)
-        card.isLeader -> Gold
-        else -> Violet
-    }
-    Card(
-        modifier = Modifier
-            .width(if (inHand) 174.dp else 158.dp)
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(if (inHand) 18.dp else 14.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (selected) Color(0xFF49305C) else Color(0xFF1E152A)
-        ),
-        border = BorderStroke(
-            if (selected) 2.dp else 1.dp,
-            if (selected) Gold else accent.copy(alpha = 0.68f)
-        )
-    ) {
-        Column(Modifier.padding(if (inHand) 9.dp else 10.dp), verticalArrangement = Arrangement.spacedBy(if (inHand) 6.dp else 4.dp)) {
-            Text(
-                cardName,
-                color = Gold,
-                fontWeight = FontWeight.Bold,
-                fontSize = if (inHand) 14.sp else 15.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    if (card.isFaceDown) "DESCONOCIDA" else definition?.kind?.name?.replace('_', ' ') ?: if (isObject) "OBJETO" else "ENTIDAD",
-                    color = accent,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 8.sp,
-                    maxLines = 1
-                )
-                Text(
-                    definition?.domain ?: "NÁCAR",
-                    color = SoftText.copy(alpha = 0.65f),
-                    fontSize = 8.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            if (inHand) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(94.dp)
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(Color(0xFF4A315C), Color(0xFF24162F), Color(0xFF171020))
-                            ),
-                            RoundedCornerShape(10.dp)
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        if (card.isFaceDown) "?" else cardName.firstOrNull()?.uppercase() ?: "✦",
-                        color = Gold.copy(alpha = 0.88f),
-                        fontSize = 42.sp,
-                        fontWeight = FontWeight.Black
-                    )
-                    Text(
-                        "ILUSTRACIÓN",
-                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp),
-                        color = SoftText.copy(alpha = 0.45f),
-                        fontSize = 7.sp,
-                        letterSpacing = 1.4.sp
-                    )
-                }
-                if (!isObject && !card.isFaceDown) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("${card.currentLife ?: 0}/${card.maxLife ?: 0} ♥", color = Parchment, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        Text("⚔ ${card.currentAttack ?: stats?.attack ?: 0}  ◈ ${card.currentDefense ?: stats?.defense ?: 0}", color = Gold, fontSize = 10.sp)
-                    }
+                val art = cardArt(id)
+                if (art != null) {
+                    Image(painterResource(art), contentDescription = catalog[id].name, modifier = Modifier.fillMaxSize())
                 } else {
-                    Text(if (card.isFaceDown) "Información oculta" else "Objeto / equipo", color = SoftText, fontSize = 10.sp)
+                    Text("${catalog[id].name}\n\n${catalog[id].description}", color = Parchment, textAlign = TextAlign.Center)
                 }
-                Text(
-                    definition?.description ?: if (card.isFaceDown) "Información oculta." else "Sin descripción.",
-                    color = SoftText.copy(alpha = 0.78f),
-                    fontSize = 9.sp,
-                    lineHeight = 12.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            } else {
-                if (!isObject && !card.isFaceDown) {
-                    Text(
-                        "${card.currentLife ?: 0}/${card.maxLife ?: 0} ♥",
-                        color = Parchment,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp
-                    )
-                    Text(
-                        "ATQ ${card.currentAttack ?: stats?.attack ?: 0}  ·  DEF ${card.currentDefense ?: stats?.defense ?: 0}",
-                        color = Gold.copy(alpha = 0.95f),
-                        fontSize = 11.sp
-                    )
-                    if (card.isLeader) Text("PORTADOR", color = Green, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    if (card.isIllusion) Text("ILUSIÓN", color = Color(0xFF88D5E8), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                } else if (isObject) {
-                    Text("OBJETO", color = accent, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                } else {
-                    Text("Boca abajo", color = SoftText, fontSize = 11.sp)
-                }
-                Text(
-                    definition?.description ?: if (card.isFaceDown) "Información oculta." else "",
-                    color = SoftText.copy(alpha = 0.78f),
-                    fontSize = 9.sp,
-                    lineHeight = 12.sp,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (card.canAttackNow == true) Text("LISTO PARA ATACAR", color = Green, fontSize = 9.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
